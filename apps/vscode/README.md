@@ -20,3 +20,9 @@ selected.
    storage, not in settings.
 
 The extension reads the graph and nothing else, and it sends no source anywhere.
+
+## Install
+
+The packaged extension is committed in `release/`, so no build is needed:
+`code --install-extension apps/vscode/release/wiremap-vscode-0.1.0.vsix`. `pnpm run package` rebuilds it
+(after `pnpm --filter "wiremap-vscode^..." run build`); commit the new `.vsix` with the change.
