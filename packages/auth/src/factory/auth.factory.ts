@@ -208,12 +208,13 @@ export class AuthFactory {
       databaseHooks: {
         user: {
           create: {
-            before: async (user) => ({
-              data: {
-                ...user,
-                emailVerified: true,
-              },
-            }),
+            before: (user) =>
+              Promise.resolve({
+                data: {
+                  ...user,
+                  emailVerified: true,
+                },
+              }),
           },
         },
         session: {
