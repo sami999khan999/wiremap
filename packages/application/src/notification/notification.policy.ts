@@ -96,6 +96,8 @@ const ROWS = Object.freeze({
       project: (event) => (event.name === "finding.created" ? event.payload.projectId : null),
     },
     defaultMode: { in_app: "digest", email: "digest" },
+    // One unread at a time for a project: a scan can find dozens, and they are one page.
+    subject: (event) => (event.name === "finding.created" ? event.payload.projectId : null),
     link: (event) =>
       event.name === "finding.created"
         ? `/go/project/${event.payload.projectId}?to=insights`

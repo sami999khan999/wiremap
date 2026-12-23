@@ -34,4 +34,14 @@ describe("NotificationPolicy", () => {
 
     expect([...subscriber.events]).toEqual([...NotificationPolicy.events()]);
   });
+
+  // A scan can find dozens at once, and twenty-five unread rows about one page is noise.
+  it("counts every finding of a project as one subject", () => {
+    const row = NotificationPolicy.rowFor("finding.created");
+    const found = (projectId: string) =>
+      row?.subject?.({ name: "finding.created", payload: { projectId } } as never);
+
+    expect(found("p1")).toBe("p1");
+    expect(found("p2")).toBe("p2");
+  });
 });
