@@ -93,7 +93,12 @@ export function PlatformNav({ renderLink, onOpenPlatform, opening = false }: Pla
           ))
         : null}
       {!inPlatform && platform ? (
-        <Button variant="secondary" disabled={opening} onClick={() => onOpenPlatform(platform.id)}>
+        <Button
+          variant="ghost"
+          pending={opening}
+          onClick={() => onOpenPlatform(platform.id)}
+          className="mb-1 ml-auto"
+        >
           {t("platform.nav.open")}
         </Button>
       ) : null}

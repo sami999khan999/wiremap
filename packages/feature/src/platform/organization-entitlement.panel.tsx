@@ -112,6 +112,7 @@ export function OrganizationEntitlementPanel() {
     <section>
       <h2>{t("platform.entitlement.title")}</h2>
       <form
+        className="grid! max-w-xl sm:grid-cols-[1fr_auto] sm:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           setOrganization(term.trim());
@@ -124,6 +125,14 @@ export function OrganizationEntitlementPanel() {
             onChange={(event) => setTerm(event.target.value)}
           />
         </Field>
+        <Button
+          type="submit"
+          variant="secondary"
+          pending={organization !== "" && entitlement.isFetching}
+          disabled={term.trim() === ""}
+        >
+          {t("platform.lookup")}
+        </Button>
       </form>
 
       {data ? (

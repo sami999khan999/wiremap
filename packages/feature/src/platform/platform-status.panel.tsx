@@ -80,16 +80,16 @@ export function PlatformStatusPanel() {
 
   return (
     <>
-      <p>
+      <div className="flex flex-wrap items-center gap-3 text-fg-muted text-sm">
+        <StatusBadge tone={status.data.health.healthy ? "success" : "danger"}>
+          {t(status.data.health.healthy ? "platform.health.healthy" : "platform.health.degraded")}
+        </StatusBadge>
         {t("platform.organization")}:{" "}
         {t("platform.organization.detail", {
           name: organization.name,
           slug: organization.slug,
         })}
-      </p>
-      <StatusBadge tone={status.data.health.healthy ? "success" : "danger"}>
-        {t(status.data.health.healthy ? "platform.health.healthy" : "platform.health.degraded")}
-      </StatusBadge>
+      </div>
       <DataTable columns={columns} rows={rows} caption={t("platform.health.title")} />
       {lagSeconds === null ? null : (
         <p>{t("platform.replica.lag", { seconds: lagSeconds.toFixed(1) })}</p>

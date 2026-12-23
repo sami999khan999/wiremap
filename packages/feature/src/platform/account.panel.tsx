@@ -134,6 +134,7 @@ export function AccountPanel() {
   return (
     <section>
       <form
+        className="grid! max-w-xl sm:grid-cols-[1fr_auto] sm:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           setEmail(term.trim());
@@ -147,6 +148,14 @@ export function AccountPanel() {
             onChange={(event) => setTerm(event.target.value)}
           />
         </Field>
+        <Button
+          type="submit"
+          variant="secondary"
+          pending={email !== "" && account.isFetching}
+          disabled={term.trim() === ""}
+        >
+          {t("platform.lookup")}
+        </Button>
       </form>
 
       {data ? (
