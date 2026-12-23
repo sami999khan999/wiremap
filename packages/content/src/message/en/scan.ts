@@ -4,7 +4,8 @@ export const scan = {
   "scan.intro": "Every time this project's graph was built.",
   "scan.run": "Scan now",
   "scan.running": "Scanning…",
-  "scan.empty": "No scans yet.",
+  "scan.empty": "No scans yet",
+  "scan.failed": "The scans could not be loaded.",
   "scan.empty.description": "Scan now, push to a tracked branch, or upload a graph from the CLI.",
   "scan.state": "State",
   "scan.state.queued": "Queued",
@@ -27,9 +28,6 @@ export const scan = {
     "This deployment has no scan runner configured. Upload a graph from the CLI instead.",
   "scan.noRepositories": "Connect a repository first: settings, then Repositories.",
   "scan.latest": "Latest scan",
-  "scan.partial":
-    "Graph is partial: {resolved} of {total} imports into this repository resolved ({percent}%)",
-  "scan.complete": "All {total} imports into this repository resolved",
   "scan.counts":
     "{files} files · {imports} imports · {routes} routes · {cycles} cycles · {unguarded} unguarded routes",
 } as const;

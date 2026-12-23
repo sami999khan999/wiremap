@@ -4,9 +4,9 @@ export const notification = {
   "notification.kind.scan.failed.title": "A scan failed",
   "notification.kind.scan.failed.body":
     "A scan of one of your projects did not finish. Its error is on the project's scans page.",
-  "notification.kind.finding.created.title": "Something new to look at",
+  "notification.kind.finding.created.title": "New findings",
   "notification.kind.finding.created.body":
-    "A scan found a new import cycle or an unguarded route.",
+    "A scan found new import cycles or routes without a guard.",
   "notification.kind.comment.created.title": "A comment for you",
   "notification.kind.comment.created.body": "Someone mentioned you, or replied to your comment.",
   "notification.kind.member.joined.title": "Someone joined",
@@ -18,16 +18,15 @@ export const notification = {
   "notification.inbox.title": "Notifications",
   "notification.inbox.empty": "Nothing yet. This is where updates will appear.",
   "notification.inbox.emptyUnread": "Nothing unread. Everything here has been seen.",
-  "notification.inbox.error": "Your notifications could not be loaded.",
   "notification.inbox.loadMore": "Load older",
   "notification.inbox.markAllRead": "Mark all as read",
-  "notification.inbox.unreadOnly": "Unread only",
+  "notification.inbox.unreadOnly": "Unread",
+  "notification.inbox.all": "All",
   // The row control, not the filter above it. They read identically until you click
   // one of them, which is how they came to share a key.
   "notification.inbox.markRead": "Mark read",
   "notification.inbox.unreadCount": "{count} unread",
   "notification.inbox.open": "Open notifications",
-  "notification.peek.loading": "Loading…",
   // "Mark read" and not "Dismiss": the row stays in the inbox, and a word that implied
   // otherwise would be a promise the list does not keep.
   "notification.peek.markRead": "Mark read",

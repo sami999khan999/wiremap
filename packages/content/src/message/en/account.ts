@@ -3,6 +3,9 @@
 export const account = {
   // ── profile ──
   "account.profile": "Profile",
+  "account.provider.credential": "Email and password",
+  "account.provider.google": "Google",
+  "account.provider.other": "Single sign-on",
   "account.name": "Your name",
   "account.saveChanges": "Save changes",
   "account.saved": "Saved.",

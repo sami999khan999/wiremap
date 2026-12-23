@@ -30,12 +30,22 @@ export const nav = {
   // The first thing in the tab order, visible only while focused. Without it a keyboard
   // reader walks the whole header before reaching the page on every navigation.
   "nav.sidebar": "Main navigation",
-  "nav.workspace": "Workspace",
   "nav.dashboard": "Home",
   "nav.openMenu": "Open navigation",
   "nav.closeMenu": "Close navigation",
   "nav.resizeSidebar": "Resize the sidebar",
   "nav.backToProjects": "Projects",
+  // The search that opens with Ctrl K from any page: projects, pages and things to do.
+  "nav.goTo": "Search or go to…",
+  "nav.goTo.short": "Go to…",
+  "nav.goTo.empty": "Nothing by that name. Try a project, a page or an action.",
+  "nav.goTo.projects": "Projects",
+  "nav.goTo.pages": "Pages",
+  "nav.goTo.actions": "Actions",
+  "nav.projectNew": "New project",
+  "nav.goTo.modeLight": "Use light colours",
+  "nav.goTo.modeDark": "Use dark colours",
+  "nav.goTo.modeSystem": "Follow the system's colours",
   "nav.skip": "Skip to main content",
   // Names the second landmark. Two unlabelled `<nav>`s are announced as "navigation"
   // twice, which is worse than one.
@@ -63,7 +73,6 @@ export const nav = {
   // Not "{count} members": `Translator` interpolates and does not pluralise, so a
   // count of 1 would read "1 members" in every locale that inflects.
   "nav.home.members": "Members: {count}",
-  "nav.home.signedOut": "Sign in to continue.",
   // The landing page a signed-out visitor sees.
   "nav.landing.title": "See how your code is wired.",
   "nav.landing.lead":

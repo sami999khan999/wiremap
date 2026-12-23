@@ -12,5 +12,8 @@ export const activity = {
   "activity.filter.to": "To",
   "activity.formerMember": "Former member",
   "activity.loadMore": "Load older",
-  "activity.empty": "Nothing recorded yet.",
+  "activity.empty": "Nothing recorded yet",
+  "activity.empty.description": "Scans, settings and people show here as they change.",
+  "activity.recent": "Recent activity",
+  "activity.seeAll": "Audit log",
 } as const;

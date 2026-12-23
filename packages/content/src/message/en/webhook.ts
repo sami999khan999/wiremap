@@ -2,7 +2,9 @@ export const webhook = {
   "webhook.title": "Webhooks",
   "webhook.intro":
     "Send scan results and new findings to your own endpoint or a Slack channel. Each delivery is retried for a while; twenty failures in a row switch a webhook off.",
-  "webhook.empty": "No webhooks yet.",
+  "webhook.empty": "No webhooks yet",
+  "webhook.empty.description":
+    "Add one below and each scan tells your own endpoint or a Slack channel.",
   "webhook.add": "Add webhook",
   "webhook.kind": "Kind",
   "webhook.kind.generic": "Endpoint",
@@ -30,6 +32,9 @@ export const webhook = {
   "webhook.test.failed": "Not delivered ({status}).",
   "webhook.test.noResponse": "no response",
   "webhook.enable": "Turn back on",
+  "webhook.remove.title": "Remove this webhook?",
+  "webhook.remove.confirm":
+    "Nothing more is sent to {target}, and its signing secret is gone for good.",
   "webhook.remove": "Remove",
   "webhook.failed": "That did not save. Check the URL and try again.",
 } as const;

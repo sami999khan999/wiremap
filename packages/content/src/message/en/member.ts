@@ -31,6 +31,9 @@ export const member = {
 
   // ── lifecycle ──
   "member.column.actions": "Actions",
+  "member.action.more": "More for {name}",
+  "member.deactivated": "{name} can no longer sign in here",
+  "member.reactivated": "{name} can sign in again",
   "member.action.deactivate": "Deactivate",
   "member.action.reactivate": "Reactivate",
   "member.action.changeRole": "Change role",
@@ -72,7 +75,8 @@ export const member = {
   "member.links.uses": "{uses} of {max} used",
   "member.links.usesUnlimited": "{uses} used",
   "member.links.copy": "Copy link",
-  "member.links.copied": "Link copied. It will not be shown again.",
+  "member.links.copied": "Copied",
+  "member.links.once": "Copy it now: it will not be shown again.",
   "member.links.revoke": "Revoke",
   "member.links.empty": "No active links.",
 

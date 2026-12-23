@@ -1,6 +1,8 @@
 export const role = {
   "role.title": "Roles",
-  "role.subtitle": "What each role in this organization is allowed to do.",
+  "role.matrix": "What each role may do",
+  "role.effective": "What you may do",
+  "role.subtitle": "A tick is granted, a dash is not.",
   "role.column.permission": "Permission",
   "role.column.name": "Role",
   "role.column.actions": "Actions",

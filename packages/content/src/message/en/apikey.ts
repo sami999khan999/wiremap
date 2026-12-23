@@ -2,7 +2,6 @@ export const apikey = {
   "apikey.title": "API keys",
   "apikey.subtitle": "Credentials for scripts and integrations that act on this organization.",
   "apikey.column.name": "Name",
-  "apikey.column.prefix": "Key",
   "apikey.column.scopes": "Scopes",
   "apikey.column.lastUsed": "Last used",
   "apikey.column.status": "Status",
@@ -11,13 +10,15 @@ export const apikey = {
   "apikey.status.revoked": "Revoked",
   "apikey.status.expired": "Expired",
   "apikey.lastUsed.never": "Never",
-  "apikey.empty": "No API keys yet.",
+  "apikey.empty": "No API keys yet",
+  "apikey.empty.description": "Make one below to upload graphs from CI or from your own scripts.",
   "apikey.create.title": "New API key",
   "apikey.create.name": "What is it for?",
   "apikey.create.nameHint": "A name you will recognise in this list in six months.",
   "apikey.create.scopes": "Scopes",
   // The rule the server enforces, said before the request rather than after: a list of
   // checkboxes offering permissions you cannot grant is a list of future 403s.
+  "apikey.create.scopesCount": "{count} of {total}",
   "apikey.create.scopesHint": "You can only grant permissions you hold yourself.",
   "apikey.create.submit": "Create key",
   // The whole reason this screen has a modal state at all.
