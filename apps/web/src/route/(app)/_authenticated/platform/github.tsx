@@ -3,6 +3,7 @@ import {
   type ClientNamespace,
   GithubAppPanel,
   Page,
+  PageHeader,
   PLATFORM_ROUTE_PERMISSION,
   PlatformQueries,
   useMessages,
@@ -33,7 +34,7 @@ function PlatformGithub() {
 
   return (
     <Page>
-      <h1>{t("platform.github.title")}</h1>
+      <PageHeader title={t("platform.github.title")} />
       <GithubAppPanel {...(app ? { result: app } : {})} />
     </Page>
   );

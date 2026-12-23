@@ -3,6 +3,7 @@ import {
   type ClientNamespace,
   FlagList,
   Page,
+  PageHeader,
   PLATFORM_ROUTE_PERMISSION,
   PlatformQueries,
   useMessages,
@@ -29,7 +30,7 @@ function PlatformFlags() {
 
   return (
     <Page>
-      <h1>{t("platform.flags.title")}</h1>
+      <PageHeader title={t("platform.flags.title")} />
       <FlagList />
     </Page>
   );

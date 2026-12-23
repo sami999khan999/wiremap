@@ -4,6 +4,7 @@ import {
   type ClientNamespace,
   ModuleSwitchPanel,
   Page,
+  PageHeader,
   PLATFORM_ROUTE_PERMISSION,
   PlatformQueries,
   PlatformStatusPanel,
@@ -34,8 +35,7 @@ function PlatformStatus() {
 
   return (
     <Page>
-      <h1>{t("platform.title")}</h1>
-      <p>{t("platform.subtitle")}</p>
+      <PageHeader title={t("platform.title")} description={t("platform.subtitle")} />
       <PlatformStatusPanel />
       <Can permission="platform.replica.manage" capabilities={capabilities}>
         <ReplicaSwitchPanel />

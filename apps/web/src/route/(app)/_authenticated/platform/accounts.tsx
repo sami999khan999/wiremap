@@ -5,6 +5,7 @@ import {
   type ClientNamespace,
   DeleteTenantPanel,
   Page,
+  PageHeader,
   PLATFORM_ROUTE_PERMISSION,
   TenantExportPanel,
   useCapabilities,
@@ -29,8 +30,10 @@ function PlatformAccounts() {
 
   return (
     <Page>
-      <h1>{t("platform.accounts.title")}</h1>
-      <p>{t("platform.accounts.description")}</p>
+      <PageHeader
+        title={t("platform.accounts.title")}
+        description={t("platform.accounts.description")}
+      />
       <AccountPanel />
       {
         // Here since lite dropped the storage page. One confirmation form that asks for

@@ -3,6 +3,7 @@ import {
   type ClientNamespace,
   OrganizationEntitlementPanel,
   Page,
+  PageHeader,
   PLATFORM_ROUTE_PERMISSION,
   PlanList,
   PlatformQueries,
@@ -30,8 +31,10 @@ function PlatformEntitlements() {
 
   return (
     <Page>
-      <h1>{t("platform.entitlements.title")}</h1>
-      <p>{t("platform.entitlements.description")}</p>
+      <PageHeader
+        title={t("platform.entitlements.title")}
+        description={t("platform.entitlements.description")}
+      />
       <PlanList />
       <OrganizationEntitlementPanel />
     </Page>
