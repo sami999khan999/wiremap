@@ -340,6 +340,11 @@ declare module "*.png" {
 This file is imported exactly once, by `packages/ui/src/style/token.css` ([22](22-ui-package.md)).
 
 > [!NOTE]
+> **Inter and JetBrains Mono now ship with `packages/ui`**, from `@fontsource-variable`, so this file
+> declares nothing until an operator adds a face of their own. See
+> [Motion and feedback](../../packages/ui/docs/reference/feedback-primitives.md).
+
+> [!NOTE]
 > **The two `.woff2` files are a drop-in, and the build says so on every run.** `build-sprite.mjs`
 > checks each `src: url(…)` in this file against the directory and prints
 > `fonts: 2 declared, 0 present`, naming what is missing.
