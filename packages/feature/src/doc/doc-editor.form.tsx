@@ -310,7 +310,7 @@ export function DocEditorForm({ draft, viewLink }: DocEditorFormProps) {
       ) : null}
 
       <div className={readerClassName.actions}>
-        <Button type="submit" variant="secondary" disabled={save.isPending || !dirty}>
+        <Button type="submit" variant="secondary" pending={save.isPending} disabled={!dirty}>
           {save.isPending ? t("doc.editor.saving") : t("doc.editor.save")}
         </Button>
         {isPage ? (

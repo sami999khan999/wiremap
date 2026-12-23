@@ -2,6 +2,7 @@ import { useMessages } from "../i18n/index.js";
 import {
   type CapabilitySet,
   dataTableClassName,
+  Icon,
   type PermissionKey,
   PermissionRegistry,
   type PermissionScope,
@@ -56,65 +57,75 @@ export function PermissionMatrix({
   if (subjects.length === 0 || permissions.length === 0) return <p>{t("state.empty")}</p>;
 
   return (
-    <table className={dataTableClassName.table}>
-      <thead>
-        <tr>
-          <th
-            scope="col"
-            aria-label={rbac("role.column.permission")}
-            className={dataTableClassName.header}
-          />
-          {subjects.map((subject) => (
-            <th key={subject.id} scope="col" className={dataTableClassName.header}>
-              {subject.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {permissions.map((permission) => {
-          const outside = blocked?.has(permission) ?? false;
-          return (
-            <tr key={permission} data-blocked={outside ? "true" : undefined}>
-              {
-                // `scope="row"`, or a screen reader reads every cell as a bare "yes"
-                // or "no" with no permission attached.
-              }
-              <th scope="row" className={dataTableClassName.header}>
-                <code>{permission}</code>
-                {outside ? <small> {rbac("role.blocked")}</small> : null}
+    <div className={dataTableClassName.frame}>
+      <table className={`${dataTableClassName.table} border-0`}>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              aria-label={rbac("role.column.permission")}
+              className={`${dataTableClassName.header} sticky left-0`}
+            />
+            {subjects.map((subject) => (
+              <th key={subject.id} scope="col" className={dataTableClassName.header}>
+                {subject.label}
               </th>
-              {subjects.map((subject) => {
-                const allowed = subject.capabilities.can(permission, goalId);
-                return (
-                  <td
-                    key={subject.id}
-                    data-allowed={allowed ? "true" : "false"}
-                    className={dataTableClassName.cell}
-                  >
-                    {onToggle && subject.editable ? (
-                      <input
-                        type="checkbox"
-                        checked={allowed}
-                        disabled={outside}
-                        aria-label={`${subject.label} — ${permission}`}
-                        onChange={() => onToggle(subject.id, permission)}
-                      />
-                    ) : // A word, not a glyph. The row and column headers already say which
-                    // permission and subject a cell is about, so the cell carries only the
-                    // answer. A design pass can swap in an icon behind `data-allowed`.
-                    allowed ? (
-                      t("state.allowed")
-                    ) : (
-                      t("state.denied")
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {permissions.map((permission) => {
+            const outside = blocked?.has(permission) ?? false;
+            return (
+              <tr key={permission} data-blocked={outside ? "true" : undefined}>
+                {
+                  // `scope="row"`, or a screen reader reads every cell as a bare "yes"
+                  // or "no" with no permission attached.
+                }
+                <th
+                  scope="row"
+                  className={`${dataTableClassName.cell} sticky left-0 bg-surface! font-normal`}
+                >
+                  <code className="bg-transparent p-0 text-fg text-xs">{permission}</code>
+                  {outside ? <small> {rbac("role.blocked")}</small> : null}
+                </th>
+                {subjects.map((subject) => {
+                  const allowed = subject.capabilities.can(permission, goalId);
+                  return (
+                    <td
+                      key={subject.id}
+                      data-allowed={allowed ? "true" : "false"}
+                      className={dataTableClassName.cell}
+                    >
+                      {onToggle && subject.editable ? (
+                        <input
+                          type="checkbox"
+                          checked={allowed}
+                          disabled={outside}
+                          aria-label={`${subject.label} — ${permission}`}
+                          onChange={() => onToggle(subject.id, permission)}
+                        />
+                      ) : // A tick or a dash, with the word behind it: a wall of "yes" and "no"
+                      // hides the few that differ.
+                      allowed ? (
+                        <>
+                          <Icon name="check" size={16} />
+                          <span className="sr-only">{t("state.allowed")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Icon name="minus" size={16} className="text-fg-muted" />
+                          <span className="sr-only">{t("state.denied")}</span>
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

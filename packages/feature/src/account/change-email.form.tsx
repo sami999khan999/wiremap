@@ -49,7 +49,7 @@ export function ChangeEmailForm({ account, callbackUrl }: ChangeEmailFormProps) 
       }
       {change.isSuccess ? <Callout tone="info">{t("account.changeEmailSent")}</Callout> : null}
 
-      <Button type="submit" disabled={change.isPending || newEmail.length === 0}>
+      <Button type="submit" pending={change.isPending} disabled={newEmail.length === 0}>
         {t("account.changeEmail")}
       </Button>
     </form>

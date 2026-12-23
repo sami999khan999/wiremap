@@ -36,12 +36,12 @@ export function SocialSignIn({
       ) : null}
 
       {githubEnabled ? (
-        <Button variant="secondary" disabled={github.isPending} onClick={() => github.mutate(urls)}>
+        <Button variant="secondary" pending={github.isPending} onClick={() => github.mutate(urls)}>
           {t("auth.continueWithGitHub")}
         </Button>
       ) : null}
       {enabled ? (
-        <Button variant="secondary" disabled={google.isPending} onClick={() => google.mutate(urls)}>
+        <Button variant="secondary" pending={google.isPending} onClick={() => google.mutate(urls)}>
           {t("auth.continueWithGoogle")}
         </Button>
       ) : null}

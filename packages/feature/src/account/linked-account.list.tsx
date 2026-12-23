@@ -1,4 +1,4 @@
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AccountClient,
@@ -8,6 +8,7 @@ import {
   Callout,
   EmptyState,
   fieldClassName,
+  SkeletonLines,
   StatusBadge,
   useAppQuery,
 } from "../import.js";
@@ -32,7 +33,7 @@ export function LinkedAccountList({
   const shell = useMessages("common");
   // Renders the code the server sent rather than one generic sentence: a 403 and a
   // 409 are different things to be told.
-  const describe = useErrorMessage();
+  const _describe = useErrorMessage();
   const accounts = useAppQuery(AccountQueries.linkedAccounts(account));
 
   const unlink = AccountMutations.useUnlinkAccount(account);
@@ -46,8 +47,8 @@ export function LinkedAccountList({
 
   // Pending before empty: `data` is undefined until the first answer, so the empty state
   // rendered for every account while the request was still in flight.
-  if (accounts.isPending) return <EmptyState title={shell.t("state.loading")} />;
-  if (accounts.isError) return <Callout tone="danger">{describe(accounts.error)?.message}</Callout>;
+  if (accounts.isPending) return <SkeletonLines rows={2} label={shell.t("state.loading")} />;
+  if (accounts.isError) return <LoadFailed query={accounts} />;
 
   if (linked.length === 0) {
     return (
@@ -66,7 +67,13 @@ export function LinkedAccountList({
         {linked.map((entry) => (
           <li key={entry.id}>
             <StatusBadge tone={entry.providerId === CREDENTIAL ? "neutral" : "accent"}>
-              {entry.providerId}
+              {t(
+                entry.providerId === CREDENTIAL
+                  ? "account.provider.credential"
+                  : entry.providerId === "google"
+                    ? "account.provider.google"
+                    : "account.provider.other",
+              )}
             </StatusBadge>
 
             {isLast ? (
@@ -74,7 +81,7 @@ export function LinkedAccountList({
             ) : (
               <Button
                 variant="ghost"
-                disabled={unlink.isPending}
+                pending={unlink.isPending}
                 onClick={() =>
                   unlink.mutate({ providerId: entry.providerId, accountId: entry.accountId })
                 }
@@ -92,7 +99,7 @@ export function LinkedAccountList({
       {googleEnabled && !hasGoogle ? (
         <Button
           variant="secondary"
-          disabled={link.isPending}
+          pending={link.isPending}
           onClick={() => link.mutate({ callbackURL: linkCallbackUrl })}
         >
           {t("account.linkGoogle")}

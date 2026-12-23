@@ -7,6 +7,7 @@ import {
   Can,
   DataTable,
   EmptyState,
+  IconButton,
   type MemberDto,
   MemberQueries,
   Select,
@@ -18,6 +19,7 @@ import {
   useApiClient,
   useAppQuery,
   useState,
+  useToasts,
 } from "../import.js";
 
 export interface TeamMembersPanelProps {
@@ -38,6 +40,7 @@ export function TeamMembersPanel({ teamId, onClose }: TeamMembersPanelProps) {
   const everyone = useAppQuery(MemberQueries.list(client, { limit: 100, offset: 0 }));
   const add = TeamMutations.useAddMember(client);
   const remove = TeamMutations.useRemoveMember(client);
+  const { show } = useToasts();
   const [adding, setAdding] = useState<string | null>(null);
   const id = teamId as TeamDto["id"];
 
@@ -58,12 +61,27 @@ export function TeamMembersPanel({ teamId, onClose }: TeamMembersPanelProps) {
     {
       key: "actions",
       header: "",
+      align: "end",
       cell: (row) => (
         <Can permission="member.team.manage" capabilities={capabilities}>
           <Button
             variant="ghost"
             disabled={remove.isPending}
-            onClick={() => remove.mutate({ teamId: id, userId: row.userId })}
+            onClick={() =>
+              remove.mutate(
+                { teamId: id, userId: row.userId },
+                {
+                  onSuccess: () =>
+                    show({
+                      title: t("team.memberRemoved", { name: row.name }),
+                      action: {
+                        label: t("action.undo"),
+                        onAct: () => add.mutate({ teamId: id, userId: row.userId }),
+                      },
+                    }),
+                },
+              )
+            }
           >
             {t("team.removeMember")}
           </Button>
@@ -75,12 +93,10 @@ export function TeamMembersPanel({ teamId, onClose }: TeamMembersPanelProps) {
   const refusal = describe(add.error ?? remove.error);
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
+    <section>
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-lg font-semibold">{t("team.members")}</h2>
-        <Button variant="ghost" onClick={onClose}>
-          ×
-        </Button>
+        <h2>{t("team.members")}</h2>
+        <IconButton size="sm" icon="x" label={t("action.close")} onClick={onClose} />
       </div>
       <Can permission="member.team.manage" capabilities={capabilities}>
         <div className="flex flex-wrap items-end gap-3">
@@ -94,7 +110,8 @@ export function TeamMembersPanel({ teamId, onClose }: TeamMembersPanelProps) {
             }))}
           />
           <Button
-            disabled={!adding || add.isPending}
+            pending={add.isPending}
+            disabled={!adding}
             onClick={() =>
               adding &&
               add.mutate(
@@ -111,7 +128,7 @@ export function TeamMembersPanel({ teamId, onClose }: TeamMembersPanelProps) {
       {members.isPending ? (
         <DataTable.Skeleton rows={2} columns={2} />
       ) : rows.length === 0 ? (
-        <EmptyState title={t("team.emptyMembers")} />
+        <EmptyState icon="user" title={t("team.emptyMembers")} />
       ) : (
         <DataTable columns={columns} rows={rows} caption={t("team.members")} />
       )}

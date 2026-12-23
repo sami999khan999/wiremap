@@ -43,7 +43,7 @@ export function InvitationLinkJoin({
       <h1 className="m-0 text-xl font-semibold">{t("organization.join.title", params)}</h1>
       <p className="m-0 text-sm text-fg-muted">{t("organization.join.intro", params)}</p>
       {user ? (
-        <Button disabled={accept.isPending} onClick={() => accept.mutate({ token })}>
+        <Button pending={accept.isPending} onClick={() => accept.mutate({ token })}>
           {t("organization.join.accept", params)}
         </Button>
       ) : (

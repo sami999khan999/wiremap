@@ -72,7 +72,7 @@ export function ChangePasswordForm({ account }: ChangePasswordFormProps) {
       ) : null}
       {change.isError ? <Callout tone="danger">{t("account.changePasswordFailed")}</Callout> : null}
 
-      <Button type="submit" disabled={change.isPending || !ready}>
+      <Button type="submit" pending={change.isPending} disabled={!ready}>
         {t("account.changePassword")}
       </Button>
     </form>

@@ -89,7 +89,7 @@ export function SignInForm({ auth, onSuccess, onNeedsTwoFactor }: SignInFormProp
         </p>
       ) : null}
 
-      <Button type="submit" disabled={signIn.isPending}>
+      <Button type="submit" pending={signIn.isPending}>
         {signIn.isPending ? t("auth.signingIn") : t("auth.signIn")}
       </Button>
     </form>

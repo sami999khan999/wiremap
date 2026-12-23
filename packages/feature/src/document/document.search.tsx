@@ -44,7 +44,7 @@ export function DocumentSearch() {
             required
           />
         </Field>
-        <Button type="submit" disabled={search.isPending || query.trim() === ""}>
+        <Button type="submit" pending={search.isPending} disabled={query.trim() === ""}>
           {t("document.search.submit")}
         </Button>
       </form>

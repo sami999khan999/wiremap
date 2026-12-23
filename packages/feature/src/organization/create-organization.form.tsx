@@ -50,7 +50,7 @@ export function CreateOrganizationForm({ organization, onCreated }: CreateOrgani
 
       {create.isError ? <Callout tone="danger">{describe(create.error)?.message}</Callout> : null}
 
-      <Button type="submit" disabled={create.isPending || name.trim().length === 0}>
+      <Button type="submit" pending={create.isPending} disabled={name.trim().length === 0}>
         {t("organization.create.submit")}
       </Button>
     </form>

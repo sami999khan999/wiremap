@@ -1,5 +1,5 @@
 import { useCapabilities } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   CORE_MODULE,
@@ -7,6 +7,7 @@ import {
   type PermissionKey,
   PermissionRegistry,
   RoleQueries,
+  SkeletonLines,
   StatusBadge,
   useApiClient,
   useAppQuery,
@@ -50,7 +51,7 @@ export function EffectivePermissionsInspector({
   const { t } = useMessages("common");
   // Only read when there is an explanation, which only a route that loads `role` asks for.
   const { t: role } = useMessages("role");
-  const describe = useErrorMessage();
+  const _describe = useErrorMessage();
   const client = useApiClient();
 
   // `enabled` on the query rather than a conditional hook: the viewer's own set needs
@@ -65,8 +66,8 @@ export function EffectivePermissionsInspector({
   const registry = PermissionRegistry.instance;
   const modules = registry.modules();
 
-  if (userId && other.isPending) return <p>{t("state.loading")}</p>;
-  if (userId && other.isError) return <p>{describe(other.error)?.message}</p>;
+  if (userId && other.isPending) return <SkeletonLines rows={4} label={t("state.loading")} />;
+  if (userId && other.isError) return <LoadFailed query={other} />;
   if (!capabilities || modules.length === 0) return <p>{t("state.empty")}</p>;
 
   return (

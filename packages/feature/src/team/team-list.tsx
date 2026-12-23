@@ -1,5 +1,5 @@
 import { useCapabilities } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   AlertDialog,
@@ -42,9 +42,13 @@ export function TeamList({ onOpen }: TeamListProps) {
       key: "name",
       header: t("team.name"),
       cell: (row) => (
-        <Button variant="ghost" onClick={() => onOpen(row.id)}>
+        <button
+          type="button"
+          onClick={() => onOpen(row.id)}
+          className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-fg hover:text-primary hover:underline pointer-coarse:min-h-11"
+        >
           {row.name}
-        </Button>
+        </button>
       ),
     },
     { key: "description", header: t("team.description"), cell: (row) => row.description ?? "" },
@@ -56,6 +60,7 @@ export function TeamList({ onOpen }: TeamListProps) {
     {
       key: "actions",
       header: "",
+      align: "end",
       cell: (row) => (
         <Can permission="member.team.manage" capabilities={capabilities}>
           <Button variant="ghost" onClick={() => setDeleting(row)}>
@@ -69,10 +74,10 @@ export function TeamList({ onOpen }: TeamListProps) {
   const refusal = describe(create.error ?? remove.error);
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <Can permission="member.team.manage" capabilities={capabilities}>
         <form
-          className="flex flex-wrap items-end gap-3"
+          className="grid! sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             if (name.trim() === "") return;
@@ -97,7 +102,7 @@ export function TeamList({ onOpen }: TeamListProps) {
               onChange={(event) => setDescription(event.target.value)}
             />
           </Field>
-          <Button type="submit" disabled={create.isPending}>
+          <Button type="submit" pending={create.isPending} disabled={name.trim() === ""}>
             {t("team.create")}
           </Button>
         </form>
@@ -109,8 +114,10 @@ export function TeamList({ onOpen }: TeamListProps) {
       ) : null}
       {teams.isPending ? (
         <DataTable.Skeleton rows={2} columns={3} />
+      ) : teams.isError ? (
+        <LoadFailed query={teams} />
       ) : (teams.data?.items.length ?? 0) === 0 ? (
-        <EmptyState title={t("team.empty")} />
+        <EmptyState icon="team" title={t("team.empty")} description={t("team.empty.description")} />
       ) : (
         <DataTable columns={columns} rows={teams.data?.items ?? []} caption={t("team.title")} />
       )}
@@ -128,6 +135,6 @@ export function TeamList({ onOpen }: TeamListProps) {
           setDeleting(null);
         }}
       />
-    </div>
+    </>
   );
 }

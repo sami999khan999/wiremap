@@ -14,6 +14,7 @@ import {
   useMemo,
   useState,
 } from "../import.js";
+import { ScopePicker } from "./scope-picker.js";
 import { useApiKeyFailure } from "./use-api-key-failure.js";
 
 // The plaintext lives in this component's state and nowhere else — not in the query
@@ -37,10 +38,6 @@ export function CreateApiKeyForm() {
       .all()
       .filter((key) => registry.meta(key)?.module !== CORE_MODULE && capabilities.can(key));
   }, [capabilities]);
-
-  const toggle = (key: PermissionKey): void => {
-    setScopes((held) => (held.includes(key) ? held.filter((s) => s !== key) : [...held, key]));
-  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -89,20 +86,21 @@ export function CreateApiKeyForm() {
         />
       </Field>
 
-      <fieldset>
-        <legend>{t("apikey.create.scopes")}</legend>
-        <p>{t("apikey.create.scopesHint")}</p>
-        {offered.map((key) => (
-          <label key={key}>
-            <input type="checkbox" checked={scopes.includes(key)} onChange={() => toggle(key)} />
-            <code>{key}</code>
-          </label>
-        ))}
-      </fieldset>
+      <div className="flex w-full flex-col gap-3">
+        <div>
+          <h3>{t("apikey.create.scopes")}</h3>
+          <p className="text-fg-muted text-sm">{t("apikey.create.scopesHint")}</p>
+        </div>
+        <ScopePicker offered={offered} chosen={scopes} onChange={setScopes} />
+      </div>
 
       {failure ? <Callout tone="danger">{failure}</Callout> : null}
 
-      <Button type="submit" disabled={create.isPending || name === "" || scopes.length === 0}>
+      <Button
+        type="submit"
+        pending={create.isPending}
+        disabled={name === "" || scopes.length === 0}
+      >
         {t("apikey.create.submit")}
       </Button>
     </form>

@@ -6,8 +6,8 @@ import {
   type CreatedInvitationLinkDto,
   DataTable,
   DateFormat,
-  EmptyState,
   Field,
+  Icon,
   Input,
   type InvitationLinkDto,
   MemberMutations,
@@ -64,6 +64,7 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
     {
       key: "actions",
       header: "",
+      align: "end",
       cell: (row) => (
         <Button
           variant="ghost"
@@ -80,9 +81,9 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
   const error = describe(create.error ?? revoke.error);
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="m-0 text-sm text-fg-muted">{t("member.links.intro")}</p>
-      <div className="flex flex-wrap items-end gap-3">
+    <>
+      <p className="text-fg-muted text-sm">{t("member.links.intro")}</p>
+      <div className="grid w-full items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
         <Field label={t("member.links.role")} htmlFor="link-role">
           <Select
             label={t("member.links.role")}
@@ -114,7 +115,8 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
           />
         </Field>
         <Button
-          disabled={!chosenRole || create.isPending}
+          pending={create.isPending}
+          disabled={!chosenRole}
           onClick={() =>
             chosenRole &&
             create.mutate(
@@ -136,7 +138,7 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
         </Button>
       </div>
       {url ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2">
           <Input
             readOnly
             value={url}
@@ -149,18 +151,17 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
               void navigator.clipboard?.writeText(url).then(() => setCopied(true));
             }}
           >
-            {t("member.links.copy")}
+            {copied ? <Icon name="check" size={16} /> : null}
+            {t(copied ? "member.links.copied" : "member.links.copy")}
           </Button>
-          {copied ? (
-            <span className="text-sm text-fg-muted">{t("member.links.copied")}</span>
-          ) : null}
+          <p className="w-full text-fg-muted text-sm">{t("member.links.once")}</p>
         </div>
       ) : null}
       {error ? <Callout tone="danger">{error.message}</Callout> : null}
       {links.isPending ? (
         <DataTable.Skeleton rows={2} columns={4} />
       ) : (links.data?.items.length ?? 0) === 0 ? (
-        <EmptyState title={t("member.links.empty")} />
+        <p className="text-fg-muted text-sm">{t("member.links.empty")}</p>
       ) : (
         <DataTable
           columns={columns}
@@ -168,6 +169,6 @@ export function InvitationLinkPanel({ linkFor }: InvitationLinkPanelProps) {
           caption={t("member.links.title")}
         />
       )}
-    </section>
+    </>
   );
 }

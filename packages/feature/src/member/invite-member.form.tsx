@@ -61,7 +61,7 @@ export function InviteMemberForm() {
     failure?.envelope.code === "CONFLICT" ? t("member.invite.alreadyMember") : failure?.message;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className="grid! sm:grid-cols-[2fr_1fr_auto] sm:items-end">
       <Field label={t("member.invite.email")} htmlFor="invite-email">
         <Input
           id="invite-email"
@@ -74,9 +74,6 @@ export function InviteMemberForm() {
       </Field>
 
       <Field label={t("member.invite.role")} htmlFor="invite-role">
-        {
-          // A native select styled as an input: the design system has no select yet.
-        }
         <Select
           id="invite-role"
           label={t("member.invite.role")}
@@ -88,14 +85,24 @@ export function InviteMemberForm() {
         />
       </Field>
 
-      {invite.isSuccess ? (
-        <Callout tone="success">{t("member.invite.sent", { email: invite.data.email })}</Callout>
-      ) : null}
-      {failure ? <Callout tone="danger">{failureCopy}</Callout> : null}
-
-      <Button type="submit" disabled={invite.isPending || !selectedRole}>
+      <Button
+        type="submit"
+        pending={invite.isPending}
+        disabled={!selectedRole || email.trim() === ""}
+      >
         {t("member.invite.submit")}
       </Button>
+
+      {invite.isSuccess || failure ? (
+        <div className="sm:col-span-3">
+          {invite.isSuccess ? (
+            <Callout tone="success">
+              {t("member.invite.sent", { email: invite.data.email })}
+            </Callout>
+          ) : null}
+          {failure ? <Callout tone="danger">{failureCopy}</Callout> : null}
+        </div>
+      ) : null}
     </form>
   );
 }

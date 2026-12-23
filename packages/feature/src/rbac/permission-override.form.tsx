@@ -1,4 +1,5 @@
 import { useErrorMessage } from "../error/index.js";
+import { DayField } from "../field/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -43,6 +44,7 @@ export function PermissionOverrideForm({ userId }: PermissionOverrideFormProps) 
   const [reason, setReason] = useState("");
   const [until, setUntil] = useState("");
 
+  const today = new Date().toISOString().slice(0, 10);
   const latest = new Date(Date.now() + 90 * DAY_MS).toISOString().slice(0, 10);
   const pending = grant.isPending || deny.isPending;
   const written = (effect === "grant" ? grant.data : deny.data)?.permissions;
@@ -94,12 +96,13 @@ export function PermissionOverrideForm({ userId }: PermissionOverrideFormProps) 
       </Field>
       {effect === "grant" ? (
         <Field label={t("role.override.form.expires")} htmlFor="override-until">
-          <Input
+          <DayField
             id="override-until"
-            type="date"
+            label={t("role.override.form.expires")}
             max={latest}
+            min={today}
             value={until}
-            onChange={(event) => setUntil(event.target.value)}
+            onValueChange={setUntil}
           />
         </Field>
       ) : null}

@@ -32,8 +32,8 @@ describe("LinkedAccountList", () => {
   it("says it is loading rather than saying there is nothing", async () => {
     await render(() => new Promise(() => undefined));
 
-    expect(screen.getByText("Loading…")).toBeDefined();
-    expect(screen.queryByText("Connected accounts")).toBeNull();
+    expect(screen.getByRole("status", { name: "Loading…" })).toBeDefined();
+    expect(screen.queryByText("Email and password")).toBeNull();
   });
 
   it("says something went wrong rather than saying there is nothing", async () => {
@@ -47,8 +47,8 @@ describe("LinkedAccountList", () => {
   it("lists what came back", async () => {
     await render(() => Promise.resolve([account("credential"), account("google")]));
 
-    await waitFor(() => expect(screen.getByText("google")).toBeDefined());
-    expect(screen.getByText("credential")).toBeDefined();
+    await waitFor(() => expect(screen.getByText("Google")).toBeDefined());
+    expect(screen.getByText("Email and password")).toBeDefined();
   });
 
   // Absent rather than disabled: unlinking the only credential is how someone locks
@@ -56,7 +56,7 @@ describe("LinkedAccountList", () => {
   it("offers no unlink control at all when one account is left", async () => {
     await render(() => Promise.resolve([account("credential")]));
 
-    await waitFor(() => expect(screen.getByText("credential")).toBeDefined());
+    await waitFor(() => expect(screen.getByText("Email and password")).toBeDefined());
     expect(screen.queryByRole("button", { name: "Unlink" })).toBeNull();
     expect(
       screen.getByText("This is the only way you can sign in, so it cannot be unlinked."),
@@ -66,7 +66,7 @@ describe("LinkedAccountList", () => {
   it("offers it beside each of two, because either one leaves a way in", async () => {
     await render(() => Promise.resolve([account("credential"), account("google")]));
 
-    await waitFor(() => expect(screen.getByText("google")).toBeDefined());
+    await waitFor(() => expect(screen.getByText("Google")).toBeDefined());
     expect(screen.getAllByRole("button", { name: "Unlink" })).toHaveLength(2);
     expect(
       screen.queryByText("This is the only way you can sign in, so it cannot be unlinked."),

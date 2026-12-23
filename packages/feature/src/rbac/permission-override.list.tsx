@@ -1,5 +1,5 @@
 import { useCapabilities } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -30,8 +30,7 @@ export function PermissionOverrideList({ userId }: PermissionOverrideListProps) 
 
   const items = overrides.data?.items ?? [];
 
-  if (overrides.isError)
-    return <Callout tone="danger">{describe(overrides.error)?.message}</Callout>;
+  if (overrides.isError) return <LoadFailed query={overrides} />;
   if (!overrides.isPending && items.length === 0) {
     return <EmptyState title={t("role.override.empty")} />;
   }

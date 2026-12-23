@@ -269,7 +269,8 @@ export function DocPageTreeList({
         </Field>
         <Button
           type="submit"
-          disabled={create.isPending || title.trim() === "" || (kind === "link" && url === "")}
+          pending={create.isPending}
+          disabled={title.trim() === "" || (kind === "link" && url === "")}
         >
           {t("doc.tree.add")}
         </Button>

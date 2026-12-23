@@ -1,4 +1,4 @@
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AccountClient,
@@ -7,6 +7,7 @@ import {
   Button,
   Callout,
   EmptyState,
+  SkeletonLines,
   StatusBadge,
   useAppQuery,
 } from "../import.js";
@@ -31,8 +32,8 @@ export function ActiveSessionList({ account }: ActiveSessionListProps) {
 
   // Pending before empty: `data` is undefined until the first answer, so the empty state
   // used to render for everyone with sessions while the request was still in flight.
-  if (sessions.isPending) return <EmptyState title={shell.t("state.loading")} />;
-  if (sessions.isError) return <Callout tone="danger">{describe(sessions.error)?.message}</Callout>;
+  if (sessions.isPending) return <SkeletonLines rows={2} label={shell.t("state.loading")} />;
+  if (sessions.isError) return <LoadFailed query={sessions} />;
   if (rows.length === 0) return <EmptyState title={t("account.sessions")} />;
 
   return (

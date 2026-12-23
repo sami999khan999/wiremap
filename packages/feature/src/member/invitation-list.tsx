@@ -1,15 +1,16 @@
 import { useCapabilities } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
   Callout,
   Can,
+  CutText,
   DateFormat,
-  EmptyState,
   type InvitationDto,
   MemberMutations,
   MemberQueries,
+  SkeletonLines,
   useApiClient,
   useAppQuery,
 } from "../import.js";
@@ -42,10 +43,10 @@ export function InvitationList({ limit = 25 }: InvitationListProps) {
 
   // `null` while pending said nothing at all, so the panel looked like it had no
   // invitations and then grew one.
-  if (invitations.isPending) return <EmptyState title={shell.t("state.loading")} />;
-  if (invitations.isError)
-    return <Callout tone="danger">{describe(invitations.error)?.message}</Callout>;
-  if (rows.length === 0) return <EmptyState title={t("member.invitation.empty")} />;
+  if (invitations.isPending) return <SkeletonLines rows={2} label={shell.t("state.loading")} />;
+  if (invitations.isError) return <LoadFailed query={invitations} />;
+  if (rows.length === 0)
+    return <p className="text-fg-muted text-sm">{t("member.invitation.empty")}</p>;
 
   return (
     <>
@@ -58,11 +59,14 @@ export function InvitationList({ limit = 25 }: InvitationListProps) {
       <ul>
         {rows.map((invitation) => (
           <li key={invitation.id}>
-            <span>{invitation.email}</span> <span>{invitation.roleName}</span>{" "}
-            <small>
-              {t("member.invitation.invitedBy", { name: invitation.inviterName })} ·{" "}
-              {t("member.invitation.expires", { date: DateFormat.day(invitation.expiresAt) })}
-            </small>{" "}
+            <span className="flex min-w-0 flex-1 basis-60 flex-col text-sm">
+              <CutText className="font-medium">{invitation.email}</CutText>
+              <span className="text-fg-muted text-xs">
+                {invitation.roleName} ·{" "}
+                {t("member.invitation.invitedBy", { name: invitation.inviterName })} ·{" "}
+                {t("member.invitation.expires", { date: DateFormat.day(invitation.expiresAt) })}
+              </span>
+            </span>
             <Can permission="member.invite" capabilities={capabilities}>
               <Button
                 variant="ghost"

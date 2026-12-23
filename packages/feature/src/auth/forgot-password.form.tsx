@@ -52,7 +52,7 @@ export function ForgotPasswordForm({ auth, resetUrl }: ForgotPasswordFormProps) 
         // is an oracle for which addresses are registered.
       }
 
-      <Button type="submit" disabled={request.isPending}>
+      <Button type="submit" pending={request.isPending}>
         {t("auth.resetRequest")}
       </Button>
     </form>

@@ -14,7 +14,7 @@ export function SignOutButton({ auth, onSignedOut }: SignOutButtonProps) {
 
   return (
     <>
-      <Button variant="ghost" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
+      <Button variant="ghost" pending={signOut.isPending} onClick={() => signOut.mutate()}>
         {t("nav.signOut")}
       </Button>
 

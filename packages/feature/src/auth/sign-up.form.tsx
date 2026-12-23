@@ -95,7 +95,7 @@ export function SignUpForm({ auth, verifyCallbackUrl, onSuccess }: SignUpFormPro
         </p>
       ) : null}
 
-      <Button type="submit" disabled={signUp.isPending || !ready}>
+      <Button type="submit" pending={signUp.isPending} disabled={!ready}>
         {signUp.isPending ? t("auth.signingUp") : t("auth.signUp")}
       </Button>
     </form>

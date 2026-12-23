@@ -116,7 +116,11 @@ export function PlanForm({ plan, onDone }: PlanFormProps) {
         );
       })}
 
-      <Button type="submit" disabled={save.isPending || key.trim() === "" || name.trim() === ""}>
+      <Button
+        type="submit"
+        pending={save.isPending}
+        disabled={key.trim() === "" || name.trim() === ""}
+      >
         {t("platform.plan.save")}
       </Button>
       <Button type="button" variant="secondary" onClick={onDone}>

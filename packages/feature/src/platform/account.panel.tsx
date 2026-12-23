@@ -115,7 +115,7 @@ export function AccountPanel() {
           canManage ? (
             <Button
               variant="secondary"
-              disabled={clear.isPending}
+              pending={clear.isPending}
               onClick={() =>
                 clear.mutate({ organizationId: row.organizationId, overrideId: row.id })
               }
@@ -182,7 +182,8 @@ export function AccountPanel() {
               <Button
                 type="submit"
                 variant={data.suspendedAt ? "secondary" : "danger"}
-                disabled={suspend.isPending || reinstate.isPending || reason.trim() === ""}
+                pending={suspend.isPending}
+                disabled={reinstate.isPending || reason.trim() === ""}
               >
                 {data.suspendedAt ? t("platform.account.reinstate") : t("platform.account.suspend")}
               </Button>
@@ -254,7 +255,7 @@ export function AccountPanel() {
                   onChange={(event) => setDenyReason(event.target.value)}
                 />
               </Field>
-              <Button type="submit" disabled={deny.isPending || denyReason.trim() === ""}>
+              <Button type="submit" pending={deny.isPending} disabled={denyReason.trim() === ""}>
                 {t("platform.account.deny")}
               </Button>
               {deny.data ? (

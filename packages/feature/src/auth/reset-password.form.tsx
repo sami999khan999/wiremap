@@ -48,7 +48,7 @@ export function ResetPasswordForm({ auth, token, onSuccess }: ResetPasswordFormP
       }
       {reset.isError ? <Callout tone="danger">{t("auth.resetFailed")}</Callout> : null}
 
-      <Button type="submit" disabled={reset.isPending || !ready}>
+      <Button type="submit" pending={reset.isPending} disabled={!ready}>
         {t("auth.resetSubmit")}
       </Button>
     </form>

@@ -1,5 +1,5 @@
 import { useCapabilities, useSession } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   AlertDialog,
@@ -13,6 +13,7 @@ import {
   OrganizationProfileMutations,
   OrganizationQueries,
   Select,
+  SkeletonLines,
   useApiClient,
   useAppQuery,
   useEffect,
@@ -54,9 +55,8 @@ export function OrganizationSettingsPanel({
     if (organization.data) setName(organization.data.name);
   }, [organization.data]);
 
-  if (organization.isPending) return null;
-  if (organization.isError)
-    return <Callout tone="danger">{describe(organization.error)?.message}</Callout>;
+  if (organization.isPending) return <SkeletonLines rows={3} label={common("state.loading")} />;
+  if (organization.isError) return <LoadFailed query={organization} />;
   const current = organization.data;
 
   const candidates: readonly MemberDto[] = (members.data?.items ?? []).filter(
@@ -66,11 +66,11 @@ export function OrganizationSettingsPanel({
   const error = describe(update.error ?? transfer.error ?? remove.error);
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <h2 className="m-0 text-lg font-semibold">{t("organization.settings.profile")}</h2>
+    <>
+      <section>
+        <h2>{t("organization.settings.profile")}</h2>
         <form
-          className="flex max-w-md flex-col gap-3"
+          className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             update.mutate(
@@ -106,7 +106,8 @@ export function OrganizationSettingsPanel({
             <div className="flex items-center gap-3">
               <Button
                 type="submit"
-                disabled={update.isPending || name.trim() === "" || name === current.name}
+                pending={update.isPending}
+                disabled={name.trim() === "" || name === current.name}
               >
                 {t("organization.settings.save")}
               </Button>
@@ -119,13 +120,13 @@ export function OrganizationSettingsPanel({
       </section>
 
       <Can permission="organization.ownership.transfer" capabilities={capabilities}>
-        <section className="flex max-w-md flex-col gap-3">
-          <h2 className="m-0 text-lg font-semibold">{t("organization.transfer.title")}</h2>
+        <section>
+          <h2>{t("organization.transfer.title")}</h2>
           <p className="m-0 text-sm text-fg-muted">{t("organization.transfer.intro")}</p>
           {candidates.length === 0 ? (
             <Callout tone="info">{t("organization.transfer.none")}</Callout>
           ) : (
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
               <Field label={t("organization.transfer.member")} htmlFor="transfer-member">
                 <Select
                   label={t("organization.transfer.member")}
@@ -139,7 +140,8 @@ export function OrganizationSettingsPanel({
               </Field>
               <Button
                 variant="secondary"
-                disabled={!successor || transfer.isPending}
+                pending={transfer.isPending}
+                disabled={!successor}
                 onClick={() => setConfirmingTransfer(true)}
               >
                 {t("organization.transfer.submit")}
@@ -167,10 +169,8 @@ export function OrganizationSettingsPanel({
       </Can>
 
       <Can permission="organization.delete" capabilities={capabilities}>
-        <section className="flex max-w-md flex-col gap-3 rounded-lg border border-danger p-4">
-          <h2 className="m-0 text-lg font-semibold text-danger">
-            {t("organization.delete.title")}
-          </h2>
+        <section className="border-danger/50!">
+          <h2 className="text-danger">{t("organization.delete.title")}</h2>
           <p className="m-0 text-sm text-fg-muted">{t("organization.delete.intro")}</p>
           <Field
             label={t("organization.delete.confirmLabel", { slug: current.slug })}
@@ -184,7 +184,8 @@ export function OrganizationSettingsPanel({
           </Field>
           <Button
             variant="danger"
-            disabled={typedSlug.trim() !== current.slug || remove.isPending}
+            pending={remove.isPending}
+            disabled={typedSlug.trim() !== current.slug}
             onClick={() =>
               remove.mutate({ confirmSlug: typedSlug.trim() }, { onSuccess: onDeleted })
             }
@@ -195,6 +196,6 @@ export function OrganizationSettingsPanel({
       </Can>
 
       {error ? <Callout tone="danger">{error.message}</Callout> : null}
-    </div>
+    </>
   );
 }

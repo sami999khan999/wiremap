@@ -1,5 +1,6 @@
 import { useCapabilities } from "../auth/index.js";
 import { useErrorMessage } from "../error/index.js";
+import { DayField } from "../field/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AdjustmentDto,
@@ -57,6 +58,7 @@ export function OrganizationEntitlementPanel() {
   const [effect, setEffect] = useState<"add" | "remove">("add");
   const [reason, setReason] = useState("");
   const [expires, setExpires] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
 
   const data = entitlement.data;
   const rows = useMemo<readonly AdjustmentRow[]>(
@@ -93,7 +95,7 @@ export function OrganizationEntitlementPanel() {
           canManage ? (
             <Button
               variant="secondary"
-              disabled={clear.isPending}
+              pending={clear.isPending}
               onClick={() => clear.mutate({ organization, permission: row.permission })}
             >
               {t("platform.entitlement.clear")}
@@ -186,7 +188,8 @@ export function OrganizationEntitlementPanel() {
                     permission,
                     effect,
                     reason,
-                    expiresAt: expires === "" ? null : new Date(expires),
+                    // The end of the chosen day, so "ends on the 3rd" still holds on the 3rd.
+                    expiresAt: expires === "" ? null : new Date(`${expires}T23:59:59Z`),
                   },
                   { onSuccess: () => setReason("") },
                 );
@@ -224,14 +227,15 @@ export function OrganizationEntitlementPanel() {
                 />
               </Field>
               <Field label={t("platform.entitlement.adjust.expires")} htmlFor="adjust-expires">
-                <Input
+                <DayField
                   id="adjust-expires"
-                  type="datetime-local"
+                  label={t("platform.entitlement.adjust.expires")}
+                  min={today}
                   value={expires}
-                  onChange={(event) => setExpires(event.target.value)}
+                  onValueChange={setExpires}
                 />
               </Field>
-              <Button type="submit" disabled={adjust.isPending || reason.trim() === ""}>
+              <Button type="submit" pending={adjust.isPending} disabled={reason.trim() === ""}>
                 {t("platform.entitlement.adjust")}
               </Button>
               {adjust.data ? (

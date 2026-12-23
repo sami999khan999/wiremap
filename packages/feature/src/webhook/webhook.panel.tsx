@@ -1,7 +1,11 @@
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
+  AlertDialog,
   Button,
   Callout,
+  CutText,
+  EmptyState,
   Field,
   type FormEvent,
   Icon,
@@ -9,6 +13,7 @@ import {
   type ProjectDto,
   ProjectQueries,
   Select,
+  SkeletonLines,
   StatusBadge,
   useApiClient,
   useAppQuery,
@@ -35,6 +40,7 @@ function WebhookRow({
   const update = WebhookMutations.useUpdate(client);
   const remove = WebhookMutations.useRemove(client);
   const ref = { webhookId: webhook.id };
+  const [removing, setRemoving] = useState(false);
   const status = (value: number | null) =>
     value === null ? t("webhook.test.noResponse") : String(value);
 
@@ -42,7 +48,7 @@ function WebhookRow({
     <li className="flex flex-col gap-2 border-b border-border py-3 last:border-0">
       <div className="flex flex-wrap items-center gap-2">
         <Icon name={webhook.kind === "slack" ? "chat" : "webhook"} size={16} />
-        <span className="font-mono text-sm">{webhook.target}</span>
+        <CutText className="font-mono text-sm">{webhook.target}</CutText>
         <StatusBadge tone={webhook.disabledAt ? "danger" : "success"}>
           {webhook.disabledAt ? t("webhook.status.off") : t("webhook.status.active")}
         </StatusBadge>
@@ -64,7 +70,7 @@ function WebhookRow({
         </Callout>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" disabled={test.isPending} onClick={() => test.mutate(ref)}>
+        <Button variant="secondary" pending={test.isPending} onClick={() => test.mutate(ref)}>
           {t("webhook.test")}
         </Button>
         {webhook.disabledAt ? (
@@ -72,10 +78,25 @@ function WebhookRow({
             {t("webhook.enable")}
           </Button>
         ) : null}
-        <Button variant="ghost" onClick={() => remove.mutate(ref)}>
+        <Button variant="ghost" onClick={() => setRemoving(true)}>
           {t("webhook.remove")}
         </Button>
       </div>
+      {
+        // Asked, not undone: its signing secret goes with it, and nothing can bring that back.
+      }
+      <AlertDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title={t("webhook.remove.title")}
+        description={t("webhook.remove.confirm", { target: webhook.target })}
+        confirmLabel={t("webhook.remove")}
+        cancelLabel={t("action.cancel")}
+        onConfirm={() => {
+          setRemoving(false);
+          remove.mutate(ref);
+        }}
+      />
     </li>
   );
 }
@@ -120,10 +141,10 @@ export function WebhookPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {secret ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="m-0 text-base font-semibold">{t("webhook.secret.title")}</h2>
+        <section>
+          <h2>{t("webhook.secret.title")}</h2>
           <Callout tone="warning">{t("webhook.secret.body")}</Callout>
           <Input
             readOnly
@@ -137,22 +158,32 @@ export function WebhookPanel() {
         </section>
       ) : null}
 
-      {webhooks.length === 0 ? (
-        <p className="m-0 text-sm text-fg-muted">{t("webhook.empty")}</p>
+      {list.isPending ? (
+        <SkeletonLines rows={2} label={t("state.loading")} />
+      ) : list.isError ? (
+        <LoadFailed query={list} />
+      ) : webhooks.length === 0 ? (
+        <EmptyState
+          icon="webhook"
+          title={t("webhook.empty")}
+          description={t("webhook.empty.description")}
+        />
       ) : (
-        <ul className="m-0 list-none p-0">
-          {webhooks.map((webhook) => (
-            <WebhookRow
-              key={webhook.id}
-              webhook={webhook}
-              projectName={nameOf(webhook.projectId)}
-            />
-          ))}
-        </ul>
+        <section>
+          <ul className="-my-3 list-none p-0">
+            {webhooks.map((webhook) => (
+              <WebhookRow
+                key={webhook.id}
+                webhook={webhook}
+                projectName={nameOf(webhook.projectId)}
+              />
+            ))}
+          </ul>
+        </section>
       )}
 
-      <form onSubmit={submit} className="flex max-w-xl flex-col gap-4" noValidate>
-        <h2 className="m-0 text-base font-semibold">{t("webhook.add")}</h2>
+      <form onSubmit={submit} noValidate>
+        <h2>{t("webhook.add")}</h2>
         <Field label={t("webhook.kind")} htmlFor="webhook-kind">
           <Select
             id="webhook-kind"
@@ -193,10 +224,10 @@ export function WebhookPanel() {
             ]}
           />
         </Field>
-        <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+        <fieldset className="m-0 flex flex-col items-start gap-1 border-0 p-0">
           <legend className="mb-1 text-sm font-medium">{t("webhook.events")}</legend>
           {WEBHOOK_EVENTS.map((name) => (
-            <label key={name} className="flex items-center gap-2 text-sm">
+            <label key={name} className="min-h-8 pointer-coarse:min-h-11">
               <input
                 type="checkbox"
                 checked={events.includes(name)}
@@ -210,12 +241,13 @@ export function WebhookPanel() {
         <div>
           <Button
             type="submit"
-            disabled={create.isPending || events.length === 0 || !url.trim().startsWith("https://")}
+            pending={create.isPending}
+            disabled={events.length === 0 || !url.trim().startsWith("https://")}
           >
             {t("webhook.add")}
           </Button>
         </div>
       </form>
-    </div>
+    </>
   );
 }

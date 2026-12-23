@@ -121,7 +121,7 @@ export function GithubAppPanel({ result }: GithubAppPanelProps) {
               <span className="block text-fg-muted">{t("platform.github.anyAccount.hint")}</span>
             </span>
           </label>
-          <Button type="submit" disabled={start.isPending || form !== null}>
+          <Button type="submit" pending={start.isPending} disabled={form !== null}>
             {t("platform.github.create")}
           </Button>
           {start.isError ? <Callout tone="danger">{describe(start.error)?.message}</Callout> : null}
@@ -131,7 +131,7 @@ export function GithubAppPanel({ result }: GithubAppPanelProps) {
       {view.source === "stored" ? (
         <div className="flex flex-col items-start gap-2">
           <p className="m-0 text-sm text-fg-muted">{t("platform.github.remove.detail")}</p>
-          <Button variant="secondary" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <Button variant="secondary" pending={remove.isPending} onClick={() => remove.mutate()}>
             {t("platform.github.remove")}
           </Button>
           {remove.isError ? (

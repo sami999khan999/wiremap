@@ -179,7 +179,7 @@ export function FlagList() {
               onChange={(event) => setOrganization(event.target.value)}
             />
           </Field>
-          <Button type="submit" disabled={target.isPending || organization.trim() === ""}>
+          <Button type="submit" pending={target.isPending} disabled={organization.trim() === ""}>
             {t("platform.flags.organization.add")}
           </Button>
         </form>

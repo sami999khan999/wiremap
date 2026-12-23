@@ -29,7 +29,7 @@ export function VerifyEmailNotice({ auth, email, verifyCallbackUrl }: VerifyEmai
 
       <Button
         variant="secondary"
-        disabled={resend.isPending}
+        pending={resend.isPending}
         onClick={() => resend.mutate({ email, callbackURL: verifyCallbackUrl })}
       >
         {t("auth.verifyEmailResend")}

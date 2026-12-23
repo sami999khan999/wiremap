@@ -1,5 +1,5 @@
 import { useCapabilities } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   AlertDialog,
@@ -10,9 +10,7 @@ import {
   Button,
   Callout,
   Can,
-  CodeList,
   DataTable,
-  DateFormat,
   EmptyState,
   StatusBadge,
   type TableColumn,
@@ -20,12 +18,15 @@ import {
   useAppQuery,
   useMemo,
   useState,
+  When,
 } from "../import.js";
 
 export interface ApiKeyListProps {
   // Paged rather than unbounded: `Pagination.query` caps `limit` at 100 in the schema.
   readonly limit?: number;
 }
+
+const SHOWN = 2;
 
 interface ApiKeyRow extends ApiKeyDto {
   readonly id: ApiKeyDto["id"];
@@ -55,23 +56,47 @@ export function ApiKeyList({ limit = 25 }: ApiKeyListProps) {
 
   const columns = useMemo<readonly TableColumn<ApiKeyRow>[]>(
     () => [
-      { key: "name", header: t("apikey.column.name"), cell: (row) => row.name },
       {
-        key: "prefix",
-        header: t("apikey.column.prefix"),
+        key: "name",
+        header: t("apikey.column.name"),
         // The prefix and an ellipsis, never a full token: the rest does not exist.
-        cell: (row) => <code>{`${row.prefix}…`}</code>,
+        cell: (row) => (
+          <span className="flex flex-col items-start gap-1">
+            <span className="font-medium">{row.name}</span>
+            <code className="text-fg-muted text-xs">{`${row.prefix}…`}</code>
+          </span>
+        ),
+        sort: (row) => row.name,
       },
       {
         key: "scopes",
         header: t("apikey.column.scopes"),
-        cell: (row) => <CodeList values={row.scopes} label={t("apikey.column.scopes")} />,
+        // Two, and the rest as a number whose hint names them: a key can hold forty.
+        cell: (row) => (
+          <span className="flex flex-wrap gap-1">
+            {row.scopes.slice(0, SHOWN).map((scope) => (
+              <code key={scope} className="whitespace-nowrap text-xs">
+                {scope}
+              </code>
+            ))}
+            {row.scopes.length > SHOWN ? (
+              <span className="text-fg-muted text-xs" data-hint={row.scopes.join(", ")}>
+                +{row.scopes.length - SHOWN}
+              </span>
+            ) : null}
+          </span>
+        ),
       },
       {
         key: "lastUsed",
         header: t("apikey.column.lastUsed"),
         cell: (row) =>
-          row.lastUsedAt ? DateFormat.day(row.lastUsedAt) : t("apikey.lastUsed.never"),
+          row.lastUsedAt ? (
+            <When date={row.lastUsedAt} className="whitespace-nowrap" />
+          ) : (
+            <span className="text-fg-muted">{t("apikey.lastUsed.never")}</span>
+          ),
+        sort: (row) => row.lastUsedAt?.getTime() ?? null,
       },
       {
         key: "status",
@@ -88,6 +113,7 @@ export function ApiKeyList({ limit = 25 }: ApiKeyListProps) {
       {
         key: "actions",
         header: t("apikey.column.actions"),
+        align: "end",
         cell: (row) => (
           <Can permission="apikey.manage" capabilities={capabilities}>
             {
@@ -113,8 +139,15 @@ export function ApiKeyList({ limit = 25 }: ApiKeyListProps) {
   if (keys.isPending) return <DataTable.Skeleton rows={3} columns={6} />;
   // A failed list rendered as "no keys yet" is the one answer this page must not give
   // when it does not know: it reads as "nothing is authenticating against us".
-  if (keys.isError) return <Callout tone="danger">{describe(keys.error)?.message}</Callout>;
-  if (rows.length === 0) return <EmptyState title={t("apikey.empty")} />;
+  if (keys.isError) return <LoadFailed query={keys} />;
+  if (rows.length === 0)
+    return (
+      <EmptyState
+        icon="key"
+        title={t("apikey.empty")}
+        description={t("apikey.empty.description")}
+      />
+    );
 
   return (
     <>

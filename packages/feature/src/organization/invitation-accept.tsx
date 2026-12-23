@@ -79,7 +79,7 @@ export function InvitationAccept({
     <>
       <p>{t("organization.invitation.intro", params)}</p>
       {failure ? <Callout tone="danger">{failureCopy}</Callout> : null}
-      <Button disabled={accept.isPending} onClick={() => accept.mutate({ token })}>
+      <Button pending={accept.isPending} onClick={() => accept.mutate({ token })}>
         {t("organization.invitation.accept", params)}
       </Button>
     </>

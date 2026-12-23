@@ -49,8 +49,8 @@ export function CreateRoleForm() {
   const failure = failureCopy(create.error);
 
   return (
-    <form onSubmit={submit} noValidate>
-      <h2>{t("role.create.title")}</h2>
+    <form onSubmit={submit} noValidate className="grid! sm:grid-cols-2">
+      <h2 className="sm:col-span-2">{t("role.create.title")}</h2>
 
       <Field label={t("role.create.key")} htmlFor="role-key" hint={t("role.create.keyHint")}>
         <Input
@@ -72,18 +72,29 @@ export function CreateRoleForm() {
         />
       </Field>
 
-      <Field label={t("role.create.description")} htmlFor="role-description">
-        <Input
-          id="role-description"
-          value={description}
-          autoComplete="off"
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </Field>
+      <div className="sm:col-span-2">
+        <Field label={t("role.create.description")} htmlFor="role-description">
+          <Input
+            id="role-description"
+            value={description}
+            autoComplete="off"
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </Field>
+      </div>
 
-      {failure ? <Callout tone="danger">{failure}</Callout> : null}
+      {failure ? (
+        <Callout tone="danger" className="sm:col-span-2">
+          {failure}
+        </Callout>
+      ) : null}
 
-      <Button type="submit" disabled={create.isPending || key === "" || name === ""}>
+      <Button
+        type="submit"
+        pending={create.isPending}
+        disabled={key === "" || name === ""}
+        className="justify-self-start"
+      >
         {t("role.create.submit")}
       </Button>
     </form>

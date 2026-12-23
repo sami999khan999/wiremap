@@ -87,9 +87,9 @@ export function OrganizationMenu({
               )}
             </span>
             <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-              <span className="truncate text-xs font-semibold text-fg">{active?.name}</span>
-              <span className="truncate text-[10px] font-mono text-fg-muted">
-                {active?.roleName ?? "Workspace"}
+              <span className="ui-cut text-xs font-semibold text-fg">{active?.name}</span>
+              <span className="ui-cut text-xs text-fg-muted">
+                {active?.roleName ?? t("nav.organizations")}
               </span>
             </span>
             <Icon name="chevron-up-down" size={14} className="shrink-0 text-fg-muted" />
@@ -97,7 +97,7 @@ export function OrganizationMenu({
         ) : (
           <>
             <Avatar name={active?.name ?? "?"} size="sm" className="rounded-sm" />
-            <span className="max-w-40 truncate text-sm font-medium">{active?.name}</span>
+            <span className="max-w-40 ui-cut text-sm font-medium">{active?.name}</span>
             <Icon name="chevron-up-down" size={14} className="text-fg-muted" />
           </>
         )

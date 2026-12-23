@@ -35,7 +35,7 @@ describe("InvitationList", () => {
   it("says it is loading rather than nothing at all", async () => {
     await render(() => new Promise(() => undefined));
 
-    expect(screen.getByText("Loading…")).toBeDefined();
+    expect(screen.getByRole("status", { name: "Loading…" })).toBeDefined();
   });
 
   it("says something went wrong rather than saying there are none", async () => {

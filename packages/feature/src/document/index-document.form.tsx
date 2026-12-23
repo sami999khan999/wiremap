@@ -49,7 +49,7 @@ export function IndexDocumentForm() {
         ) : null}
         {index.isError ? <Callout tone="danger">{describe(index.error)?.message}</Callout> : null}
 
-        <Button type="submit" disabled={index.isPending || text.trim() === ""}>
+        <Button type="submit" pending={index.isPending} disabled={text.trim() === ""}>
           {t("document.index.submit")}
         </Button>
       </form>

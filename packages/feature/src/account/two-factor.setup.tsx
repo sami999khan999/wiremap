@@ -77,7 +77,7 @@ export function TwoFactorSetup({ account, onEnabled }: TwoFactorSetupProps) {
           <Callout tone="danger">{t("account.changePasswordFailed")}</Callout>
         ) : null}
 
-        <Button type="submit" disabled={enable.isPending || password.length === 0}>
+        <Button type="submit" pending={enable.isPending} disabled={password.length === 0}>
           {t("account.twoFactorEnable")}
         </Button>
       </form>
@@ -121,7 +121,7 @@ export function TwoFactorSetup({ account, onEnabled }: TwoFactorSetupProps) {
           </p>
         ) : null}
 
-        <Button type="submit" disabled={verify.isPending || code.length === 0}>
+        <Button type="submit" pending={verify.isPending} disabled={code.length === 0}>
           {t("account.saveChanges")}
         </Button>
       </form>

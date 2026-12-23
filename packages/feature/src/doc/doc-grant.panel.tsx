@@ -1,4 +1,5 @@
 import { useErrorMessage } from "../error/index.js";
+import { DayField } from "../field/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -42,6 +43,7 @@ export function DocGrantPanel({ spaceId }: DocGrantPanelProps) {
   const [expires, setExpires] = useState("");
 
   const now = Date.now();
+  const today = new Date(now).toISOString().slice(0, 10);
   const items = grants.data?.items ?? [];
 
   const submit = (event: FormEvent) => {
@@ -144,11 +146,12 @@ export function DocGrantPanel({ spaceId }: DocGrantPanelProps) {
           htmlFor={`doc-grant-expires-${spaceId}`}
           hint={t("doc.grant.expiresHint")}
         >
-          <Input
+          <DayField
             id={`doc-grant-expires-${spaceId}`}
-            type="date"
+            label={t("doc.grant.expires")}
+            min={today}
             value={expires}
-            onChange={(event) => setExpires(event.target.value)}
+            onValueChange={setExpires}
           />
         </Field>
 
@@ -158,7 +161,8 @@ export function DocGrantPanel({ spaceId }: DocGrantPanelProps) {
 
         <Button
           type="submit"
-          disabled={save.isPending || target.trim() === "" || reason.trim() === ""}
+          pending={save.isPending}
+          disabled={target.trim() === "" || reason.trim() === ""}
         >
           {t("doc.grant.save")}
         </Button>

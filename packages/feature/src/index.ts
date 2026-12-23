@@ -16,7 +16,7 @@ export {
   TwoFactorSetup,
   type TwoFactorSetupProps,
 } from "./account/index.js";
-export { ActivityList, ProjectActivityList } from "./activity/index.js";
+export { ActivityList, ProjectActivityList, RecentActivityList } from "./activity/index.js";
 export {
   ApiKeyList,
   type ApiKeyListProps,
@@ -89,7 +89,13 @@ export {
   type RenderDocLink,
 } from "./doc/index.js";
 export { DocumentSearch, IndexDocumentForm } from "./document/index.js";
-export { type ErrorMessage, useErrorMessage } from "./error/index.js";
+export {
+  type ErrorMessage,
+  LoadFailed,
+  type LoadFailedProps,
+  useErrorMessage,
+} from "./error/index.js";
+export { DayField, type DayFieldProps } from "./field/index.js";
 export {
   ExplorerLayout,
   ExplorerModel,
@@ -129,7 +135,7 @@ export {
   MemberList,
   type MemberListProps,
 } from "./member/index.js";
-export { ModuleNav, type ModuleNavProps } from "./nav/index.js";
+export { type ModuleLink, ModuleNav, type ModuleNavProps, useModuleLinks } from "./nav/index.js";
 export {
   NotificationBell,
   type NotificationBellProps,

@@ -1,4 +1,5 @@
 import { useCapabilities, useIsPlatformOrganization } from "../auth/index.js";
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Callout,
@@ -10,7 +11,7 @@ import {
   type RoleDto,
   RoleMutations,
   RoleQueries,
-  StatusBadge,
+  SkeletonLines,
   useApiClient,
   useAppQuery,
   useCallback,
@@ -105,13 +106,16 @@ export function RoleMatrix({ limit = 25 }: RoleMatrixProps) {
 
   const failure = failureCopy(grant.error ?? revoke.error);
 
-  if (roles.isPending) return <EmptyState title={shell.t("state.loading")} />;
-  if (roles.isError) return <EmptyState title={failureCopy(roles.error) ?? ""} />;
+  if (roles.isPending) return <SkeletonLines rows={2} label={shell.t("state.loading")} />;
+  if (roles.isError) return <LoadFailed query={roles} />;
   if (subjects.length === 0) return <EmptyState title={t("role.empty")} />;
 
   return (
     <section>
-      <p>{t("role.subtitle")}</p>
+      <div>
+        <h2>{t("role.matrix")}</h2>
+        <p className="text-fg-muted text-sm">{t("role.subtitle")}</p>
+      </div>
       {failure ? <Callout tone="danger">{failure}</Callout> : null}
       {
         // A platform key is held through a role in the tier and nowhere else. The grant
@@ -123,13 +127,11 @@ export function RoleMatrix({ limit = 25 }: RoleMatrixProps) {
         excludeScopes={isPlatformOrganization ? undefined : PLATFORM_ONLY}
         blocked={blocked}
       />
-      {items.some((role) => role.key === "owner") ? (
-        <StatusBadge tone="neutral">{t("role.hint.owner")}</StatusBadge>
-      ) : null}
-      {items.some((role) => role.isSystem) ? (
-        <StatusBadge tone="neutral">{t("role.hint.system")}</StatusBadge>
-      ) : null}
-      {editable ? null : <StatusBadge tone="neutral">{t("role.hint.readOnly")}</StatusBadge>}
+      <ul className="m-0 flex list-disc flex-col gap-1 pl-4 text-fg-muted text-xs">
+        {items.some((role) => role.key === "owner") ? <li>{t("role.hint.owner")}</li> : null}
+        {items.some((role) => role.isSystem) ? <li>{t("role.hint.system")}</li> : null}
+        {editable ? null : <li>{t("role.hint.readOnly")}</li>}
+      </ul>
     </section>
   );
 }

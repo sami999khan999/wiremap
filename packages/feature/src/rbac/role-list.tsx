@@ -1,4 +1,5 @@
 import { useCapabilities } from "../auth/index.js";
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -49,6 +50,8 @@ export function RoleList({ limit = 25 }: RoleListProps) {
     return items.map((role) => ({ ...role, id: role.id }));
   }, [roles.data]);
 
+  const custom = rows.some((role) => !role.isSystem);
+
   const columns = useMemo<readonly TableColumn<RoleRow>[]>(
     () => [
       {
@@ -56,14 +59,15 @@ export function RoleList({ limit = 25 }: RoleListProps) {
         header: t("role.column.name"),
         cell: (row) =>
           row.id === editing ? (
-            <>
+            <span className="flex items-center gap-2">
               <Input
                 value={draft}
                 aria-label={t("role.rename.title", { name: row.name })}
                 onChange={(event) => setDraft(event.target.value)}
               />
               <Button
-                disabled={rename.isPending || draft.trim() === ""}
+                pending={rename.isPending}
+                disabled={draft.trim() === ""}
                 onClick={() =>
                   rename.mutate(
                     { roleId: row.id, name: draft, description: row.description },
@@ -76,10 +80,10 @@ export function RoleList({ limit = 25 }: RoleListProps) {
               <Button variant="ghost" onClick={() => setEditing(null)}>
                 {t("role.action.cancel")}
               </Button>
-            </>
+            </span>
           ) : (
             <>
-              {row.name}{" "}
+              <span className="font-medium">{row.name}</span>{" "}
               {row.isSystem ? (
                 <StatusBadge tone="neutral">{t("role.badge.system")}</StatusBadge>
               ) : null}
@@ -100,40 +104,46 @@ export function RoleList({ limit = 25 }: RoleListProps) {
             </StatusBadge>
           ) : null,
       },
-      {
-        key: "actions",
-        header: t("role.column.actions"),
-        cell: (row) => (
-          <Can permission="rbac.role.manage" capabilities={capabilities}>
+      // No role a person made means nothing to rename or delete, so no column for it.
+      ...(custom
+        ? [
             {
-              // Hidden for a seeded row, because the use-case refuses it: the seed
-              // rewrites those on every deploy, so an edit would vanish without a word.
-              row.isSystem || row.id === editing ? null : (
-                <>
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setEditing(row.id);
-                      setDraft(row.name);
-                    }}
-                  >
-                    {t("role.action.rename")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    disabled={remove.isPending}
-                    onClick={() => remove.mutate({ roleId: row.id })}
-                  >
-                    {t("role.action.delete")}
-                  </Button>
-                </>
-              )
-            }
-          </Can>
-        ),
-      },
+              key: "actions",
+              align: "end" as const,
+              header: t("role.column.actions"),
+              cell: (row: RoleRow) => (
+                <Can permission="rbac.role.manage" capabilities={capabilities}>
+                  {
+                    // Hidden for a seeded row, because the use-case refuses it: the seed
+                    // rewrites those on every deploy, so an edit would vanish without a word.
+                    row.isSystem || row.id === editing ? null : (
+                      <span className="inline-flex gap-1">
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            setEditing(row.id);
+                            setDraft(row.name);
+                          }}
+                        >
+                          {t("role.action.rename")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={remove.isPending}
+                          onClick={() => remove.mutate({ roleId: row.id })}
+                        >
+                          {t("role.action.delete")}
+                        </Button>
+                      </span>
+                    )
+                  }
+                </Can>
+              ),
+            },
+          ]
+        : []),
     ],
-    [t, capabilities, editing, draft, rename, remove],
+    [t, capabilities, custom, editing, draft, rename, remove],
   );
 
   const failure = failureCopy(rename.error ?? remove.error);
@@ -141,7 +151,7 @@ export function RoleList({ limit = 25 }: RoleListProps) {
   if (roles.isPending) return <DataTable.Skeleton rows={4} columns={3} />;
   // A failed list rendered as "no roles yet" is the one answer this page must not give
   // when it does not know.
-  if (roles.isError) return <Callout tone="danger">{failureCopy(roles.error)}</Callout>;
+  if (roles.isError) return <LoadFailed query={roles} />;
   if (rows.length === 0) return <EmptyState title={t("role.empty")} />;
 
   return (

@@ -44,7 +44,7 @@ describe("ActiveSessionList", () => {
   it("says it is loading rather than showing a list it does not have", async () => {
     await render(() => new Promise(() => undefined));
 
-    expect(screen.getByText("Loading…")).toBeDefined();
+    expect(screen.getByRole("status", { name: "Loading…" })).toBeDefined();
   });
 
   it("says something went wrong rather than showing no sessions", async () => {

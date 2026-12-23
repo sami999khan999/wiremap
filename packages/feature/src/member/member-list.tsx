@@ -1,14 +1,15 @@
 import { useCapabilities, useSession } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
+  ActionMenu,
   AlertDialog,
   Button,
   Callout,
   Can,
   DataTable,
-  DateFormat,
   EmptyState,
+  Icon,
   type MemberDto,
   MemberMutations,
   MemberQueries,
@@ -20,6 +21,8 @@ import {
   useAppQuery,
   useMemo,
   useState,
+  useToasts,
+  When,
 } from "../import.js";
 import { EffectivePermissionsInspector } from "../rbac/index.js";
 import { useAssignableRoles } from "./use-assignable-roles.js";
@@ -53,6 +56,7 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
   // The row whose removal is being confirmed. One at a time, like a role change.
   const [removing, setRemoving] = useState<MemberRow | null>(null);
   const roles = useAssignableRoles();
+  const { show } = useToasts();
   // One pending change at a time, confirmed by a second press: a demotion is one click from
   // the list, and the select alone would apply whatever the pointer slipped onto.
   const [changing, setChanging] = useState<{ userId: string; roleId: string } | null>(null);
@@ -74,14 +78,35 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
     return items.map((member) => ({ ...member, id: member.userId }));
   }, [members.data]);
 
+  // Turning someone off is one press, and so is taking it back.
+  const switchOff = (row: MemberRow) => {
+    const [act, back] = row.deactivated ? [reactivate, deactivate] : [deactivate, reactivate];
+    act.mutate(
+      { userId: row.userId },
+      {
+        onSuccess: () =>
+          show({
+            title: t(row.deactivated ? "member.reactivated" : "member.deactivated", {
+              name: row.name,
+            }),
+            action: {
+              label: t("action.undo"),
+              onAct: () => back.mutate({ userId: row.userId }),
+            },
+          }),
+      },
+    );
+  };
+
   const columns = useMemo<readonly TableColumn<MemberRow>[]>(
     () => [
       {
         key: "name",
         header: t("member.column.name"),
+        sort: (row) => row.name,
         cell: (row) => (
           <>
-            {row.name}{" "}
+            <span className="font-medium">{row.name}</span>{" "}
             {row.roleKey === "owner" ? (
               <StatusBadge tone="neutral">{t("member.badge.owner")}</StatusBadge>
             ) : null}{" "}
@@ -97,7 +122,12 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
           </>
         ),
       },
-      { key: "email", header: t("member.column.email"), cell: (row) => row.email },
+      {
+        key: "email",
+        header: t("member.column.email"),
+        cell: (row) => <span className="text-fg-muted">{row.email}</span>,
+        sort: (row) => row.email,
+      },
       {
         key: "role",
         header: t("member.column.role"),
@@ -119,13 +149,15 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
       {
         key: "joined",
         header: t("member.column.joined"),
-        cell: (row) => DateFormat.day(row.joinedAt),
+        cell: (row) => <When date={row.joinedAt} className="whitespace-nowrap" />,
+        sort: (row) => row.joinedAt.getTime(),
       },
       {
         key: "actions",
         header: t("member.column.actions"),
+        align: "end",
         cell: (row) => (
-          <>
+          <span className="inline-flex items-center justify-end gap-1">
             <Can permission="rbac.effective.inspect" capabilities={capabilities}>
               <Button
                 variant="ghost"
@@ -153,7 +185,7 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
                     {changing?.userId === row.userId ? (
                       <>
                         <Button
-                          disabled={changeRole.isPending}
+                          pending={changeRole.isPending}
                           onClick={() =>
                             changeRole.mutate(
                               { userId: row.userId, roleId: changing.roleId as RoleDto["id"] },
@@ -172,39 +204,51 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
                 )
               }
             </Can>
-            <Can permission="member.deactivate" capabilities={capabilities}>
-              {
-                // Hidden for your own row, because the use-case refuses it: a button whose
-                // only outcome is a CONFLICT is a button that should not be there.
-                row.userId === user?.id ? null : (
-                  <Button
-                    variant="secondary"
-                    disabled={deactivate.isPending || reactivate.isPending}
-                    onClick={() =>
-                      row.deactivated
-                        ? reactivate.mutate({ userId: row.userId })
-                        : deactivate.mutate({ userId: row.userId })
-                    }
-                  >
-                    {row.deactivated
-                      ? t("member.action.reactivate")
-                      : t("member.action.deactivate")}
-                  </Button>
-                )
-              }
-            </Can>
-            <Can permission="member.remove" capabilities={capabilities}>
-              {row.userId === user?.id ? null : (
-                <Button
-                  variant="danger"
-                  disabled={remove.isPending}
-                  onClick={() => setRemoving(row)}
-                >
-                  {t("member.remove")}
-                </Button>
-              )}
-            </Can>
-          </>
+            {
+              // Nothing for your own row: the use-case refuses both, and a control whose only
+              // outcome is a refusal should not be there.
+              row.userId === user?.id ||
+              !(
+                capabilities.can("member.deactivate") || capabilities.can("member.remove")
+              ) ? null : (
+                <ActionMenu
+                  label={t("member.action.more", { name: row.name })}
+                  trigger={<Icon name="more" size={18} />}
+                  align="end"
+                  className="inline-flex size-9 items-center justify-center p-0 pointer-coarse:size-11"
+                  entries={[
+                    ...(capabilities.can("member.deactivate")
+                      ? [
+                          {
+                            kind: "item" as const,
+                            key: "deactivate",
+                            icon: row.deactivated ? ("undo" as const) : ("lock" as const),
+                            label: row.deactivated
+                              ? t("member.action.reactivate")
+                              : t("member.action.deactivate"),
+                            disabled: deactivate.isPending || reactivate.isPending,
+                            onSelect: () => switchOff(row),
+                          },
+                        ]
+                      : []),
+                    ...(capabilities.can("member.remove")
+                      ? [
+                          {
+                            kind: "item" as const,
+                            key: "remove",
+                            icon: "x" as const,
+                            tone: "danger" as const,
+                            label: t("member.remove"),
+                            disabled: remove.isPending,
+                            onSelect: () => setRemoving(row),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              )
+            }
+          </span>
         ),
       },
     ],
@@ -242,7 +286,7 @@ export function MemberList({ limit = 25, onOpenAccess }: MemberListProps) {
   if (members.isPending) return <DataTable.Skeleton rows={3} columns={4} />;
   // A failed list rendered as "no members yet", which is the one answer a members page
   // must not give when it does not know.
-  if (members.isError) return <Callout tone="danger">{describe(members.error)?.message}</Callout>;
+  if (members.isError) return <LoadFailed query={members} />;
   if (rows.length === 0) return <EmptyState title={t("member.empty")} />;
 
   return (

@@ -48,10 +48,10 @@ export function UserMenu({
                 className="rounded-full ring-1 ring-border shrink-0"
               />
               <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-                <span className="truncate text-xs font-medium text-fg">
+                <span className="ui-cut text-xs font-medium text-fg">
                   {user.name || user.email}
                 </span>
-                <span className="truncate text-[10px] font-mono text-fg-muted">{user.email}</span>
+                <span className="ui-cut text-xs text-fg-muted">{user.email}</span>
               </span>
               <Icon name="chevron-up-down" size={14} className="shrink-0 text-fg-muted" />
             </>
@@ -61,8 +61,8 @@ export function UserMenu({
         }
         header={
           <div className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{user.name}</span>
-            <span className="truncate text-xs text-fg-muted">{user.email}</span>
+            <span className="ui-cut font-medium">{user.name}</span>
+            <span className="ui-cut text-xs text-fg-muted">{user.email}</span>
           </div>
         }
         entries={[

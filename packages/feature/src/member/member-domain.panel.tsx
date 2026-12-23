@@ -5,7 +5,6 @@ import {
   Callout,
   DataTable,
   type DomainDto,
-  EmptyState,
   Field,
   Input,
   MemberMutations,
@@ -62,6 +61,7 @@ export function MemberDomainPanel({ editable }: MemberDomainPanelProps) {
           {
             key: "actions",
             header: "",
+            align: "end" as const,
             cell: (row: DomainDto) => (
               <Button
                 variant="ghost"
@@ -77,11 +77,11 @@ export function MemberDomainPanel({ editable }: MemberDomainPanelProps) {
   ];
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="m-0 text-sm text-fg-muted">{t("member.domains.intro")}</p>
+    <>
+      <p className="text-fg-muted text-sm">{t("member.domains.intro")}</p>
       {editable ? (
         <form
-          className="flex flex-wrap items-end gap-3"
+          className="grid! sm:grid-cols-[2fr_1fr_auto] sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             if (!chosenRole || domain.trim() === "") return;
@@ -106,7 +106,7 @@ export function MemberDomainPanel({ editable }: MemberDomainPanelProps) {
               options={roles.assignable.map((role) => ({ value: role.id, label: role.name }))}
             />
           </Field>
-          <Button type="submit" disabled={add.isPending}>
+          <Button type="submit" pending={add.isPending} disabled={domain.trim() === ""}>
             {t("member.domains.add")}
           </Button>
         </form>
@@ -115,7 +115,7 @@ export function MemberDomainPanel({ editable }: MemberDomainPanelProps) {
       {domains.isPending ? (
         <DataTable.Skeleton rows={1} columns={2} />
       ) : (domains.data?.items.length ?? 0) === 0 ? (
-        <EmptyState title={t("member.domains.empty")} />
+        <p className="text-fg-muted text-sm">{t("member.domains.empty")}</p>
       ) : (
         <DataTable
           columns={columns}
@@ -123,6 +123,6 @@ export function MemberDomainPanel({ editable }: MemberDomainPanelProps) {
           caption={t("member.domains.title")}
         />
       )}
-    </section>
+    </>
   );
 }

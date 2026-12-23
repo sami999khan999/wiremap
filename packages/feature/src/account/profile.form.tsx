@@ -42,7 +42,7 @@ export function ProfileForm({ account, currentName }: ProfileFormProps) {
 
       {update.isSuccess ? <Callout tone="success">{t("account.saved")}</Callout> : null}
 
-      <Button type="submit" disabled={update.isPending || name === currentName}>
+      <Button type="submit" pending={update.isPending} disabled={name === currentName}>
         {t("account.saveChanges")}
       </Button>
     </form>

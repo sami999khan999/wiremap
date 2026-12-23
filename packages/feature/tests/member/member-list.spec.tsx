@@ -4,6 +4,7 @@ import { ForbiddenError } from "@loadbearing/errors";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MemberList } from "../../src/member/member-list.js";
+import { pick } from "../support/menu.js";
 import { capabilitiesWith, renderWithFakes } from "../support/render-with-fakes.js";
 import { choose } from "../support/select.js";
 import { transportError } from "../support/transport-error.js";
@@ -104,7 +105,7 @@ describe("MemberList", () => {
 
     const clickDeactivate = async () => {
       await waitFor(() => expect(screen.getByText("Grace")).toBeDefined());
-      fireEvent.click(screen.getByRole("button", { name: "Deactivate" }));
+      await pick(screen.getByRole("button", { name: "More for Grace" }), "Deactivate");
     };
 
     // The crash: `envelope.context.reason` read `undefined.reason` and threw a
