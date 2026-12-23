@@ -179,6 +179,7 @@ export const platform = {
   "platform.accounts.title": "Accounts",
   "platform.accounts.description":
     "Find an account by its address, see every organization it belongs to, and lock it everywhere at once when it is compromised.",
+  "platform.lookup": "Find",
   "platform.account.lookup": "Email address",
   "platform.account.active": "Active",
   "platform.account.suspendedOn": "Suspended since {date}",

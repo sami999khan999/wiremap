@@ -63,6 +63,12 @@
   margin: 0;
 }
 
+/* What a panel says about itself, quieter than what is in it. */
+.ui-page > :is(section, form) > p {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
 /* The line under a title is its subtitle, set close to it. */
 .ui-page > h1 + p {
   margin-top: calc(-1 * var(--space-3));
@@ -195,7 +201,7 @@
   width: 100%;
 }
 
-.ui-page form .ui-field {
+.ui-page :is(form, section) .ui-field {
   width: 100%;
   max-width: 40rem;
 }

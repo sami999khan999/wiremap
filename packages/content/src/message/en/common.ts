@@ -10,6 +10,7 @@ export const common = {
   // The stack of short notices at the foot of the page.
   "notice.label": "Notices",
   "notFound.description": "The address may be mistyped, or the page has moved.",
+  "forbidden.description": "Ask an owner of the organization for access to this page.",
   "notFound.back": "Go back",
   "notFound.home": "Go home",
   "date.pick": "Pick a day",
