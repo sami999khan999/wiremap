@@ -6,7 +6,7 @@
 
 Wiremap scans a team's repositories and draws the import graph grouped by folder, sorts every file by role, maps the routes a backend exposes to the frontend calls that reach them, and points at what needs attention: cycles, unused files, routes with no auth guard. An Ask assistant answers questions grounded in that graph.
 
-![TanStack Start](https://img.shields.io/badge/TanStack_Start-oRPC-1a1b26?style=for-the-badge&logo=reactquery&logoColor=f7768e&labelColor=292e42) ![ts-morph](https://img.shields.io/badge/ts--morph-tree--sitter-1a1b26?style=for-the-badge&logo=typescript&logoColor=6b8fe0&labelColor=292e42) ![React Flow](https://img.shields.io/badge/React_Flow-ELK-1a1b26?style=for-the-badge&logo=react&logoColor=7dcfff&labelColor=292e42) ![PostgreSQL](https://img.shields.io/badge/Postgres-Neon-1a1b26?style=for-the-badge&logo=postgresql&logoColor=7dcfff&labelColor=292e42) ![License](https://img.shields.io/badge/license-AGPL--3.0-1a1b26?style=for-the-badge&labelColor=292e42)
+![TanStack Start](https://img.shields.io/badge/TanStack_Start-oRPC-1a1b26?style=for-the-badge&logo=reactquery&logoColor=f7768e&labelColor=292e42) ![ts-morph](https://img.shields.io/badge/ts--morph-tree--sitter-1a1b26?style=for-the-badge&logo=typescript&logoColor=6b8fe0&labelColor=292e42) ![Canvas](https://img.shields.io/badge/Canvas-ELK-1a1b26?style=for-the-badge&logo=react&logoColor=7dcfff&labelColor=292e42) ![PostgreSQL](https://img.shields.io/badge/Postgres-Neon-1a1b26?style=for-the-badge&logo=postgresql&logoColor=7dcfff&labelColor=292e42) ![License](https://img.shields.io/badge/license-AGPL--3.0-1a1b26?style=for-the-badge&labelColor=292e42)
 
 <sub>Built on the <a href="https://github.com/sami999khan999/loadbearing-mini">loadbearing lite</a> kit: the same packages and rules, so a kit fix ports across as a file copy</sub>
 
@@ -21,7 +21,7 @@ Wiremap scans a team's repositories and draws the import graph grouped by folder
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><b>The import graph</b><br><sub>Every file and import, grouped by folder and laid out with ELK.</sub></td>
+    <td width="33%" align="center" valign="top"><b>The import graph</b><br><sub>Every file and import, grouped by folder on a map that stays smooth.</sub></td>
     <td width="33%" align="center" valign="top"><b>Roles</b><br><sub>Each file sorted by what it is: a route, a component, a model, a test.</sub></td>
     <td width="33%" align="center" valign="top"><b>Routes to calls</b><br><sub>The routes a backend serves, and the frontend calls that reach each one.</sub></td>
   </tr>
@@ -59,7 +59,7 @@ flowchart LR
   D["Dispatcher: Cloudflare Queues, Cron"] -- "signed jobs" --> W
   W --> P[("Postgres")]
   W --> S[("Redis, B2 storage")]
-  W --> U["The graph: React Flow"]
+  W --> U["The graph: one canvas"]
 ```
 
 <table>
