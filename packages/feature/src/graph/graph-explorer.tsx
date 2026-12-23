@@ -3,8 +3,6 @@ import { useMessages } from "../i18n/index.js";
 import {
   type CommentTarget,
   type GraphDocument,
-  GraphIndex,
-  ReactFlowProvider,
   type ReactNode,
   ResizablePanels,
   Tabs,
@@ -13,9 +11,10 @@ import {
   useMemo,
   useState,
 } from "../import.js";
-import { ExplorerLayout, type GraphLayouter, type Placed, type Point } from "./explorer-layout.js";
+import type { GraphLayouter } from "./explorer-layout.js";
 import { ExplorerModel, type ExplorerState } from "./explorer-model.js";
-import { GraphCanvas } from "./graph-canvas.js";
+import { ExplorerPlaces } from "./explorer-places.js";
+import { GraphCanvas, type GraphFocus } from "./graph-canvas.js";
 import { GraphSearch } from "./graph-search.js";
 import { NodeDetail } from "./node-detail.js";
 import { OverviewPanel } from "./overview-panel.js";
@@ -27,8 +26,12 @@ export interface GraphExplorerProps {
   readonly state: ExplorerState;
   // Partial changes; the route merges them into the URL, so every view is a link.
   readonly onState: (change: Partial<ExplorerState>) => void;
-  // ELK in a worker, from the app. Without it the grid layout is used.
+  // The worker that paints the map, and ELK in one of its own, both from the app. Without ELK
+  // the folders are spread by how they are tied.
+  readonly painter: () => Worker;
   readonly layout?: GraphLayouter;
+  // What this browser remembers the map under: where folders were put, and which were open.
+  readonly storageKey: string;
   // The scan picker and saved views, above the canvas.
   readonly toolbar?: ReactNode;
   // The Ask tab, when Ask is on for the organization; absent, the tab is not shown at all.
@@ -48,71 +51,103 @@ export function GraphExplorer({
   document,
   state,
   onState,
+  painter,
   layout,
+  storageKey,
   toolbar,
   renderAsk,
   comments,
 }: GraphExplorerProps) {
   const { t } = useMessages("graph");
-  const view = useMemo(() => ExplorerModel.build(document, state), [document, state]);
-  const [positions, setPositions] = useState<ReadonlyMap<string, Placed>>(() =>
-    ExplorerLayout.grid(view),
+  const { depth, expanded, role, folder, repository, selected, impact } = state;
+  // The folders open, as one value: the set is a new object on every navigation.
+  const open = [...expanded].sort().join("\n");
+  const reaching = impact ? selected : null;
+  const view = useMemo(
+    () =>
+      ExplorerModel.build(document, {
+        depth,
+        expanded: new Set(open === "" ? [] : open.split("\n")),
+        role,
+        folder,
+        repository,
+        selected: reaching,
+        impact: reaching !== null,
+      }),
+    [document, depth, open, role, folder, repository, reaching],
   );
-  // ELK's edge routes; empty while the grid stands in, when edges fall back to curves.
-  const [routes, setRoutes] = useState<ReadonlyMap<string, readonly Point[]>>(() => new Map());
+  const files = useMemo(() => new Set(document.files.map((file) => file.path)), [document]);
   // A selection arriving in the URL is brought into view on first paint, like a click.
-  const [focus, setFocus] = useState<string | null>(state.selected);
+  const [focus, setFocus] = useState<GraphFocus | null>(selected ? { id: selected } : null);
   const [tab, setTab] = useState("overview");
+  const [full, setFull] = useState(false);
 
-  // The grid at once, then ELK's layout when it answers, unless the view moved on meanwhile.
+  // Once: a bare link goes on where this viewer left the map, and a link to a file opens the
+  // folders around it.
+  const [started, setStarted] = useState(false);
   useEffect(() => {
-    setPositions(ExplorerLayout.grid(view));
-    setRoutes(new Map());
-    if (!layout) return;
-    let current = true;
-    layout(ExplorerLayout.toElk(view))
-      .then((laid) => {
-        if (!current) return;
-        setPositions(ExplorerLayout.positions(laid));
-        setRoutes(ExplorerLayout.routes(laid));
-      })
-      .catch(() => undefined);
-    return () => {
-      current = false;
-    };
-  }, [view, layout]);
+    if (started) return;
+    setStarted(true);
+    if (selected && files.has(selected)) {
+      const opening = ExplorerModel.opening(document, state, selected);
+      if (opening.size > expanded.size) onState({ expanded: opening });
+    } else if (ExplorerModel.untouched(state)) {
+      const left = ExplorerPlaces.readOpen(storageKey);
+      if (left) onState(left);
+    }
+  }, [started, document, files, state, selected, expanded, storageKey, onState]);
+  useEffect(() => {
+    if (started) ExplorerPlaces.writeOpen(storageKey, { depth, open: open.split("\n") });
+  }, [started, storageKey, depth, open]);
 
-  // Selecting a file opens its folder first, so the node exists to be centred on.
+  useEffect(() => {
+    if (!full) return;
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) setFull(false);
+    };
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [full]);
+
+  // From the map: what is clicked is already in view, so the map stays where it is.
+  const pick = useCallback(
+    (path: string | null) => onState({ selected: path, impact: false }),
+    [onState],
+  );
+  // From a list: the folders around the file open first, and the map goes there.
   const select = useCallback(
     (path: string | null) => {
       if (path === null) {
         onState({ selected: null, impact: false });
         return;
       }
-      const isFile = document.files.some((file) => file.path === path);
-      const folder = isFile ? GraphIndex.folderOf(path, state.depth) : path;
-      const expanded =
-        isFile && !state.expanded.has(folder)
-          ? new Set([...state.expanded, folder])
-          : state.expanded;
-      onState({ selected: path, expanded, impact: state.selected === path ? state.impact : false });
-      setFocus(path);
+      onState({
+        selected: path,
+        impact: state.selected === path ? state.impact : false,
+        ...(files.has(path) ? { expanded: ExplorerModel.opening(document, state, path) } : {}),
+      });
+      setFocus({ id: path });
     },
-    [document, state, onState],
+    [document, files, state, onState],
   );
 
   const toggle = useCallback(
-    (folder: string) => {
-      const expanded = new Set(state.expanded);
-      if (expanded.has(folder)) expanded.delete(folder);
-      else expanded.add(folder);
-      onState({ expanded });
+    (id: string) => {
+      const next = new Set(state.expanded);
+      if (!next.delete(id)) next.add(id);
+      onState({ expanded: next, selected: id, impact: false });
     },
     [state.expanded, onState],
   );
 
   return (
-    <div className="flex min-h-[520px] flex-1 flex-col border-border border-t">
+    <div
+      className={
+        full
+          ? "fixed inset-0 z-40 flex flex-col bg-bg"
+          : "flex min-h-[520px] flex-1 flex-col border-border border-t"
+      }
+    >
       <PartialBanner document={document} />
       <ResizablePanels
         className="min-h-0 flex-1"
@@ -144,9 +179,7 @@ export function GraphExplorer({
                     onSelect={select}
                     onClose={() => select(null)}
                     thread={comments?.thread({
-                      kind: document.files.some((file) => file.path === state.selected)
-                        ? "file"
-                        : "folder",
+                      kind: files.has(state.selected) ? "file" : "folder",
                       key: state.selected,
                     })}
                   />
@@ -170,18 +203,21 @@ export function GraphExplorer({
             {toolbar}
           </div>
           <div className="min-h-0 flex-1">
-            <ReactFlowProvider>
-              <GraphCanvas
-                view={view}
-                positions={positions}
-                routes={routes}
-                selected={state.selected}
-                onSelect={select}
-                onToggle={toggle}
-                focus={focus}
-                marks={comments?.marks}
-              />
-            </ReactFlowProvider>
+            <GraphCanvas
+              view={view}
+              selected={selected}
+              impact={impact}
+              onSelect={pick}
+              onToggle={toggle}
+              onCloseAll={expanded.size > 0 ? () => onState({ expanded: new Set() }) : null}
+              focus={focus}
+              marks={comments?.marks}
+              painter={painter}
+              layout={layout}
+              storageKey={[storageKey, depth, folder ?? "", repository ?? ""].join(":")}
+              full={full}
+              onFull={setFull}
+            />
           </div>
         </div>
       </ResizablePanels>

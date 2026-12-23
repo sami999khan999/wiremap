@@ -22,10 +22,11 @@ read shows "scan again" rather than failing.
 ## The view model
 
 `ExplorerModel.build(document, state)` is pure and linear in files plus edges:
-- **Folders** group files by their first `depth` segments (2 by default, so `src/users`). Each one
-  shows its file count, the edges crossing it in and out, and its commonest role as a badge.
-- **An expanded folder** shows its files inside it. Each file has its role's dot and its own in and
-  out counts.
+- **Folders** come from [`FolderCut`](../../../graph/docs/reference/folder-cut.md): by size, or by
+  their first `depth` segments (2 is `src/users`). Each one shows its file count, the edges crossing
+  it in and out, and its commonest role as a badge.
+- **An expanded folder** lists its files, each with its role's tone and its own in and out counts.
+  One with more than 30 files and folders in it is taken apart into those folders instead.
 - **Edges** are aggregated between whatever is visible: a folder, or a file of an expanded folder.
   - Each edge counts the imports it stands for. Its stroke thickens with the count.
   - An `inject` edge takes the warning tone and an `api` edge the primary tone; an import is muted.
@@ -39,26 +40,34 @@ read shows "scan again" rather than failing.
 `tests/graph/explorer.spec.ts` builds a 5,000-file view in the budget of one second. Locally it
 takes tens of milliseconds.
 
-## Layout
+## The map
 
-`ExplorerLayout.toElk(view)` makes an ELK graph:
-- an expanded folder is a parent node whose children are its files;
-- edges are routed across the hierarchy (`INCLUDE_CHILDREN`);
-- layered left to right, wrapping toward a 1.4 aspect ratio.
+`ExplorerDiagram` turns the view into cards, rows and ties, and
+[`@loadbearing/diagram`](../../../diagram/docs/index.md) paints them. `ExplorerStage` keeps each
+folder where the viewer left it:
+- Places, zoom and open folders are kept in the browser, per project and per grouping. "Arrange
+  again" forgets the places. Open folders come back only on a bare link; any other link wins.
+- Opening a folder moves the ones under it aside. Closing it brings them back.
+- Another set of folders is arranged: with ELK when there are few connections, otherwise by how the
+  folders are tied. Until ELK answers, for at most 1.5 seconds, the map says so.
 
-The app supplies the `GraphLayouter`: ELK in a classic web worker (`apps/web/src/route/-graph-layout.ts`).
-Until it answers, and in tests, `ExplorerLayout.grid` places the nodes, so the canvas is never
-blank. The canvas re-fits after each layout, unless a node is selected, and never zooms below 0.55,
-so labels stay legible. React Flow renders only the nodes in view.
+The app supplies both workers from `apps/web/src/route/-graph-layout.ts`: `painter`, which paints
+the map, and `layout`, which runs ELK. Without `layout` the folders are spread instead.
+
+A click on the map selects and never moves it. A click in a list brings the file into view, opening
+the folders around it first.
 
 ## State in the URL
 
 `ExplorerUrl` maps the state to short search parameters:
-- `depth`;
+- `depth`, 0 for automatic;
 - `open`, the expanded folders;
 - `role`, `folder` and `repo`;
 - `sel`, the selected node, which is brought into view on first paint;
 - `impact`.
+
+A link with `open` or `sel` and no `depth` means depth 2: that was the default before folders were
+grouped by size, and saved views and sent links rely on it.
 
 Only what differs from the default is written, so **any URL is a shareable view**, and an
 untouched explorer has a bare URL. `scan` picks a scan other than the latest.

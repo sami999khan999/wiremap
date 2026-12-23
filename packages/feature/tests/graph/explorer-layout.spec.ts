@@ -1,51 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { ExplorerLayout } from "../../src/graph/explorer-layout.js";
+import { ExplorerLayout } from "../../src/graph/index.js";
+import { Diagram } from "../../src/import.js";
 
-describe("ExplorerLayout.routes", () => {
-  it("reads every edge's route, offset by the node that contains it", () => {
-    const routes = ExplorerLayout.routes({
-      id: "root",
-      children: [{ id: "src/a", x: 100, y: 50, children: [{ id: "src/a/x.ts", x: 10, y: 10 }] }],
-      edges: [
-        {
-          id: "top",
-          sources: ["p"],
-          targets: ["q"],
-          sections: [
-            {
-              id: "s1",
-              startPoint: { x: 0, y: 0 },
-              bendPoints: [{ x: 40, y: 0 }],
-              endPoint: { x: 40, y: 30 },
-            },
-          ],
-        },
-        {
-          id: "inner",
-          sources: ["src/a/x.ts"],
-          targets: ["src/a/y.ts"],
-          container: "src/a",
-          sections: [{ id: "s2", startPoint: { x: 5, y: 5 }, endPoint: { x: 25, y: 5 } }],
-        } as never,
-      ],
+const card = (id: string) => ({
+  id,
+  title: id,
+  path: "",
+  facts: "",
+  tone: null,
+  badge: null,
+  mark: null,
+  open: false,
+  rows: [],
+  group: "",
+});
+const tie = (source: string, target: string) => ({
+  id: `${source}-${target}`,
+  source,
+  target,
+  line: "plain" as const,
+  dashed: false,
+  count: 1,
+});
+
+describe("ExplorerLayout", () => {
+  it("hands ELK the folders that are tied to something, and reads their places back", () => {
+    const model = Diagram.of([card("a"), card("b"), card("alone")], [tie("a", "b")]);
+    const elk = ExplorerLayout.toElk(model);
+
+    expect(elk.children?.map((child) => child.id)).toEqual(["a", "b"]);
+    expect(elk.edges).toEqual([{ id: "a-b", sources: ["a"], targets: ["b"] }]);
+    expect(ExplorerLayout.places({ id: "root", children: [{ id: "a", x: 5.4, y: 6.6 }] })).toEqual({
+      a: [5, 7],
     });
-
-    expect(routes.get("top")).toEqual([
-      { x: 0, y: 0 },
-      { x: 40, y: 0 },
-      { x: 40, y: 30 },
-    ]);
-    expect(routes.get("inner")).toEqual([
-      { x: 105, y: 55 },
-      { x: 125, y: 55 },
-    ]);
-  });
-
-  it("routes each edge on its own track rather than merging them", () => {
-    const options = ExplorerLayout.toElk({ nodes: [], edges: [], roles: [] }).layoutOptions ?? {};
-
-    expect(options["elk.edgeRouting"]).toBe("ORTHOGONAL");
-    expect(options["elk.layered.mergeEdges"]).toBe("false");
-    expect(options["elk.layered.wrapping.strategy"]).toBeUndefined();
   });
 });

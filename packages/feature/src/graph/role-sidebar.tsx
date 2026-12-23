@@ -81,10 +81,14 @@ export function RoleSidebar({ document, view, state, onState }: RoleSidebarProps
         label={t("graph.depth")}
         value={String(state.depth)}
         onValueChange={(value) => onState({ depth: Number(value), expanded: new Set() })}
-        options={[1, 2, 3, 4].map((depth) => ({
-          value: String(depth),
-          label: `${t("graph.depth")}: ${depth}`,
-        }))}
+        options={[
+          { value: "0", label: t("graph.depth.auto") },
+          { value: "1", label: t("graph.depth.level") },
+          ...[2, 3, 4].map((count) => ({
+            value: String(count),
+            label: t("graph.depth.levels", { count }),
+          })),
+        ]}
       />
     </div>
   );

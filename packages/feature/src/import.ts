@@ -86,11 +86,24 @@ export {
   type WebhookEventName,
 } from "@loadbearing/contracts";
 
+// ── @loadbearing/diagram ─────────────────────────────────────────────────────
+export {
+  Diagram,
+  DiagramBoard,
+  type DiagramCardInput,
+  DiagramEmphasis,
+  DiagramLayout,
+  type DiagramLine,
+  type DiagramModel,
+  type DiagramPlace,
+  type DiagramPlaces,
+  type DiagramRow,
+  type DiagramView,
+} from "@loadbearing/diagram";
 // ── @loadbearing/errors ──────────────────────────────────────────────────────
 export { type ErrorEnvelope, ErrorNormalizer } from "@loadbearing/errors";
-// ── react ────────────────────────────────────────────────────────────────────
 // ── @loadbearing/graph ───────────────────────────────────────────────────────
-export { GraphDiff, GraphIndex } from "@loadbearing/graph";
+export { FolderCut, GraphDiff, GraphIndex } from "@loadbearing/graph";
 // ── @loadbearing/permissions ─────────────────────────────────────────────────
 export {
   CapabilitySet,
@@ -174,6 +187,7 @@ export {
   Field,
   fieldClassName,
   Icon,
+  IconButton,
   type IconName,
   IconRegistry,
   Input,
@@ -207,25 +221,6 @@ export {
   Toc,
   useHotkey,
 } from "@loadbearing/ui";
-
-// ── @xyflow/react ────────────────────────────────────────────────────────────
-export {
-  Background,
-  BaseEdge,
-  Controls,
-  type Edge as FlowEdge,
-  type EdgeProps,
-  getBezierPath,
-  Handle,
-  MarkerType,
-  MiniMap,
-  type Node as FlowNode,
-  type NodeProps,
-  Position,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-} from "@xyflow/react";
 
 // ── elkjs ────────────────────────────────────────────────────────────────────
 export type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";

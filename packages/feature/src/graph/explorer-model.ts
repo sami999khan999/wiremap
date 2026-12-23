@@ -1,7 +1,13 @@
-import { type EdgeKind, type FileRole, type GraphDocument, GraphIndex } from "../import.js";
+import {
+  type EdgeKind,
+  type FileRole,
+  FolderCut,
+  type GraphDocument,
+  GraphIndex,
+} from "../import.js";
 
 export interface ExplorerState {
-  // Folder depth the canvas groups at; 2 is `src/users`.
+  // Folder depth the canvas groups at; 2 is `src/users`, 0 lets the folders' sizes decide.
   readonly depth: number;
   readonly expanded: ReadonlySet<string>;
   readonly role: FileRole | null;
@@ -18,6 +24,8 @@ export interface ViewNode {
   readonly id: string;
   readonly kind: "folder" | "file";
   readonly label: string;
+  // What a file's path has between its folder and its name, `form/`; empty for most.
+  readonly lead: string;
   // The folder an expanded file sits inside.
   readonly parent: string | null;
   readonly files: number;
@@ -27,6 +35,8 @@ export interface ViewNode {
   // The role most of a folder's files have, for its badge.
   readonly badge: FileRole | null;
   readonly expanded: boolean;
+  // Opening it takes it apart into its own folders rather than listing its files.
+  readonly deep: boolean;
   readonly dimmed: boolean;
   // Distance from the selected file under "Show impact"; 0 is the file itself.
   readonly impactDepth: number | null;
@@ -45,6 +55,7 @@ export interface ViewEdge {
 export interface ExplorerView {
   readonly nodes: readonly ViewNode[];
   readonly edges: readonly ViewEdge[];
+  readonly cut: FolderCut;
   // Files per role among the files the filters keep, for the sidebar.
   readonly roles: readonly { readonly role: FileRole; readonly count: number }[];
 }
@@ -69,7 +80,12 @@ export class ExplorerModel {
         (!state.repository || file.repository === state.repository),
     );
     const roleOf = new Map(files.map((file) => [file.path, file.role]));
-    const folderOf = (path: string) => GraphIndex.folderOf(path, state.depth);
+    const cut = FolderCut.of(
+      files.map((file) => file.path),
+      { depth: state.depth, open: state.expanded },
+    );
+    const deep = new Set(cut.folders.filter((folder) => folder.deep).map((folder) => folder.id));
+    const folderOf = (path: string) => cut.folderOf(path) ?? ".";
     const unitOf = (path: string) => (state.expanded.has(folderOf(path)) ? path : folderOf(path));
     const impact =
       state.impact && state.selected ? ExplorerModel.impactOf(document, state.selected) : null;
@@ -128,6 +144,7 @@ export class ExplorerModel {
         id,
         kind: "folder",
         label: id,
+        lead: "",
         parent: null,
         files: folder.files,
         in: folder.in,
@@ -135,29 +152,35 @@ export class ExplorerModel {
         role: null,
         badge: [...folder.roles].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? null,
         expanded: state.expanded.has(id),
+        deep: deep.has(id),
         dimmed: filtering && !folder.lit,
         impactDepth: null,
       });
     }
     for (const [path, file] of shown) {
+      const parent = folderOf(path);
+      const name = path.lastIndexOf("/") + 1;
       nodes.push({
         id: path,
         kind: "file",
-        label: path.split("/").pop() ?? path,
-        parent: folderOf(path),
+        label: path.slice(name),
+        lead: path.slice(parent === "." ? 0 : parent.length + 1, name),
+        parent,
         files: 1,
         in: file.in,
         out: file.out,
         role: roleOf.get(path) ?? null,
         badge: null,
         expanded: false,
+        deep: false,
         dimmed: filtering && !file.lit,
         impactDepth: impact?.get(path) ?? null,
       });
     }
     const dim = new Set(nodes.filter((node) => node.dimmed).map((node) => node.id));
     return {
-      nodes: nodes.toSorted((a, b) => a.id.localeCompare(b.id)),
+      cut,
+      nodes: nodes.toSorted((a, b) => (a.id < b.id ? -1 : 1)),
       edges: [...edges.values()].map((edge) => ({
         ...edge,
         id: `${edge.kind}:${edge.source}->${edge.target}`,
@@ -167,6 +190,29 @@ export class ExplorerModel {
         .map(([role, count]) => ({ role, count }))
         .toSorted((a, b) => b.count - a.count || a.role.localeCompare(b.role)),
     };
+  }
+
+  // Nothing chosen yet: a link that says only which project.
+  public static untouched(state: ExplorerState): boolean {
+    return (
+      state.depth === FolderCut.AUTOMATIC &&
+      state.expanded.size === 0 &&
+      [state.role, state.folder, state.repository, state.selected].every((each) => each === null)
+    );
+  }
+
+  // The folders to open for a file to show under the grouping in use.
+  public static opening(
+    document: GraphDocument,
+    state: ExplorerState,
+    path: string,
+  ): ReadonlySet<string> {
+    const { depth, expanded: open } = state;
+    return FolderCut.opening(
+      document.files.map((file) => file.path),
+      { depth, open },
+      path,
+    );
   }
 
   // The selected file and everything depending on it, with each one's distance.

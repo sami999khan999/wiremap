@@ -1,4 +1,5 @@
-export { ExplorerLayout, type GraphLayouter, type Placed } from "./explorer-layout.js";
+export { ExplorerDiagram } from "./explorer-diagram.js";
+export { ExplorerLayout, type GraphLayouter } from "./explorer-layout.js";
 export {
   ExplorerModel,
   type ExplorerState,

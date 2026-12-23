@@ -1,7 +1,7 @@
 import { GRAPH_VERSION, type GraphDocument } from "@loadbearing/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  ExplorerLayout,
+  ExplorerDiagram,
   ExplorerModel,
   type ExplorerState,
   ExplorerUrl,
@@ -72,7 +72,7 @@ const DOC: GraphDocument = {
 };
 
 const state = (change: Partial<ExplorerState> = {}): ExplorerState => ({
-  ...ExplorerUrl.toState({}),
+  ...ExplorerUrl.toState({ depth: 2 }),
   ...change,
 });
 
@@ -169,30 +169,59 @@ describe("ExplorerUrl", () => {
       impact: true,
     });
     expect(ExplorerUrl.toState(search)).toEqual(original);
-    expect(ExplorerUrl.toSearch(state())).toEqual({});
+    expect(ExplorerUrl.toSearch(ExplorerUrl.toState({}))).toEqual({});
+  });
+
+  it("groups by size on a bare link, and reads an old link two folders deep", () => {
+    expect(ExplorerUrl.toState({}).depth).toBe(0);
+    expect(ExplorerUrl.toState({ open: "src/users" }).depth).toBe(2);
+    expect(ExplorerUrl.toState({ sel: "src/users/users.service.ts" }).depth).toBe(2);
+  });
+
+  it("says the depth whenever leaving it out would mean another one", () => {
+    const depths = [
+      state({ depth: 0 }),
+      state({ depth: 0, expanded: new Set(["src"]) }),
+      state({ depth: 2 }),
+      state({ depth: 2, selected: "src/users" }),
+    ];
+    for (const each of depths)
+      expect(ExplorerUrl.toState(ExplorerUrl.toSearch(each)).depth).toBe(each.depth);
+    expect(ExplorerUrl.toState(ExplorerUrl.select("src/a/x.ts"))).toMatchObject({
+      depth: 0,
+      selected: "src/a/x.ts",
+    });
   });
 });
 
-describe("ExplorerLayout", () => {
-  it("nests an expanded folder's files in ELK and in the grid", () => {
-    const view = ExplorerModel.build(DOC, state({ expanded: new Set(["src/users"]) }));
-    const elk = ExplorerLayout.toElk(view);
-    const users = elk.children?.find((child) => child.id === "src/users");
+describe("ExplorerDiagram", () => {
+  const copy = { folder: () => "facts", file: () => "note", root: "Top" };
+  const draw = (change: Partial<ExplorerState>) => {
+    const view = ExplorerModel.build(DOC, state(change));
+    return { view, model: ExplorerDiagram.model(view, undefined, copy) };
+  };
 
-    expect(users?.children?.map((child) => child.id)).toEqual([
-      "src/users/users.controller.ts",
-      "src/users/users.service.ts",
+  it("draws folders as cards, an open one's files as its rows, and kinds as lines", () => {
+    const { model } = draw({ expanded: new Set(["src/users"]) });
+
+    expect(model.cards.map((card) => `${card.path}${card.title} ${card.rows.length}`)).toEqual([
+      "Top 0",
+      "src/cats 0",
+      "src/shared 0",
+      "src/users 2",
     ]);
-    expect(elk.edges?.length).toBe(view.edges.length);
-    const grid = ExplorerLayout.grid(view);
-    expect(grid.get("src/users/users.service.ts")?.y).toBeGreaterThan(
-      grid.get("src/users/users.controller.ts")?.y ?? 0,
-    );
-    expect(
-      ExplorerLayout.positions({
-        id: "root",
-        children: [{ id: "a", x: 5, y: 6, width: 7, height: 8 }],
-      }).get("a"),
-    ).toEqual({ x: 5, y: 6, width: 7, height: 8 });
+    expect(model.ties.find((tie) => tie.line === "warning")).toMatchObject({ from: 3, to: 1 });
+    expect(model.ties.find((tie) => tie.from === 1)).toMatchObject({ dashed: true });
+  });
+
+  it("lights a selection up where it is drawn: on its row, or on the closed folder it is in", () => {
+    const selected = "src/shared/db.ts";
+    const closed = draw({ selected });
+    const shut = ExplorerDiagram.emphasis(closed.model, closed.view, selected, false);
+    const open = draw({ selected, expanded: new Set(["src/shared"]) });
+    const row = ExplorerDiagram.emphasis(open.model, open.view, selected, false);
+
+    expect([...shut.cards]).toEqual([1, 2, 3, 2]);
+    expect(row.rows[2]?.[0]).toBe(3);
   });
 });

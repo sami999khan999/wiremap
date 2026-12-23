@@ -1,180 +1,191 @@
 import type { CommentMark } from "../comment/index.js";
-import {
-  Background,
-  Controls,
-  type FlowEdge,
-  type FlowNode,
-  MarkerType,
-  MiniMap,
-  ReactFlow,
-  useEffect,
-  useMemo,
-  useReactFlow,
-  useState,
-} from "../import.js";
-import type { Placed, Point } from "./explorer-layout.js";
-import type { ExplorerView, ViewEdge } from "./explorer-model.js";
-import { RouteEdge, type RouteEdgeData } from "./graph-edge.js";
-import { FileNode, FolderNode, type NodeData } from "./graph-nodes.js";
+import { useMessages } from "../i18n/index.js";
+import { IconButton, useEffect, useMemo, useRef, useState } from "../import.js";
+import { ExplorerDiagram } from "./explorer-diagram.js";
+import type { GraphLayouter } from "./explorer-layout.js";
+import type { ExplorerView } from "./explorer-model.js";
+import { ExplorerStage } from "./explorer-stage.js";
+import { GraphLegend } from "./graph-legend.js";
+import { PLAIN_BUTTON } from "./role-tone.js";
 
-const NODE_TYPES = { folder: FolderNode, file: FileNode };
-const EDGE_TYPES = { route: RouteEdge };
-
-type Emphasis = "lit" | "faded" | "normal";
-
-// Colour from the twelve: imports muted, injections the warning tone, API calls primary.
-// One width for every line: a thicker one merges with its neighbours into a rope.
-const colourOf = (edge: ViewEdge) =>
-  edge.kind === "api"
-    ? "var(--primary)"
-    : edge.kind === "inject"
-      ? "var(--warning)"
-      : "var(--fg-muted)";
-
-const strokeOf = (edge: ViewEdge, emphasis: Emphasis) => ({
-  stroke: emphasis === "lit" ? "var(--primary)" : colourOf(edge),
-  strokeWidth: emphasis === "lit" ? 2 : 1,
-  strokeDasharray: edge.certain ? undefined : "4 4",
-  opacity: edge.dimmed || emphasis === "faded" ? 0.07 : emphasis === "lit" ? 1 : 0.45,
-});
+// A node to bring into view. A new object each time, so asking twice goes there twice.
+export interface GraphFocus {
+  readonly id: string;
+}
 
 export interface GraphCanvasProps {
   readonly view: ExplorerView;
-  readonly positions: ReadonlyMap<string, Placed>;
-  readonly routes: ReadonlyMap<string, readonly Point[]>;
   readonly selected: string | null;
+  readonly impact: boolean;
   readonly onSelect: (id: string | null) => void;
   readonly onToggle: (folder: string) => void;
-  // A node to bring into view, set by search and by a click in a side panel.
-  readonly focus: string | null;
+  readonly onCloseAll: (() => void) | null;
+  readonly focus: GraphFocus | null;
   readonly marks?: ReadonlyMap<string, CommentMark> | undefined;
+  // The worker that paints, from the app, which is who can bundle one.
+  readonly painter: () => Worker;
+  readonly layout?: GraphLayouter | undefined;
+  // Where this project's places are kept in the browser.
+  readonly storageKey: string;
+  readonly full: boolean;
+  readonly onFull: (full: boolean) => void;
 }
 
+const BAR =
+  "absolute flex items-center gap-0.5 rounded-lg border border-border bg-surface p-1 shadow-md";
+
+// The map: one canvas with its controls floating in the corners. Everything drawn on it is
+// also in the search and the side panel, as text.
 export function GraphCanvas({
   view,
-  positions,
-  routes,
   selected,
+  impact,
   onSelect,
   onToggle,
+  onCloseAll,
   focus,
   marks,
+  painter,
+  layout,
+  storageKey,
+  full,
+  onFull,
 }: GraphCanvasProps) {
-  const flow = useReactFlow();
-  // Hover previews what a click pins: the node's own lines lit, everything unconnected faded.
-  const [hovered, setHovered] = useState<string | null>(null);
-  const focusNode = hovered ?? selected;
-  const linked = useMemo(() => {
-    if (!focusNode) return null;
-    const nodes = new Set([focusNode]);
-    const edges = new Set<string>();
-    for (const edge of view.edges) {
-      if (edge.source !== focusNode && edge.target !== focusNode) continue;
-      edges.add(edge.id);
-      nodes.add(edge.source);
-      nodes.add(edge.target);
-    }
-    return { nodes, edges };
-  }, [view, focusNode]);
-
-  const nodes = useMemo<FlowNode[]>(
+  const { t } = useMessages("graph");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const map = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<ExplorerStage | null>(null);
+  const [zoom, setZoom] = useState(100);
+  const [arranging, setArranging] = useState(0);
+  const model = useMemo(
     () =>
-      view.nodes.map((node) => {
-        const at = positions.get(node.id) ?? { x: 0, y: 0, width: 220, height: 40 };
-        const open = node.kind === "folder" && node.expanded;
-        const data: NodeData = {
-          view: node,
-          selected: node.id === selected,
-          // An open folder's frame stays clear, so the files inside it can still be read.
-          faded: linked !== null && !linked.nodes.has(node.id) && !open,
-          linked: linked?.nodes.has(node.id) === true && node.id !== focusNode,
-          onToggle,
-          mark: marks?.get(node.id) ?? null,
-        };
-        return {
-          id: node.id,
-          type: node.kind,
-          position: { x: at.x, y: at.y },
-          width: at.width,
-          height: at.height,
-          data,
-          // A file sits inside its folder's frame and moves with it.
-          ...(node.parent ? { parentId: node.parent, extent: "parent" as const } : {}),
-          zIndex: node.kind === "file" ? 2 : node.expanded ? 0 : 1,
-        };
+      ExplorerDiagram.model(view, marks, {
+        folder: (node) =>
+          t(node.files === 1 ? "graph.folder.counts.one" : "graph.folder.counts", {
+            files: node.files,
+            in: node.in,
+            out: node.out,
+          }),
+        root: t("graph.folder.root"),
+        file: (node) => t("graph.file.counts", { in: node.in, out: node.out }),
       }),
-    [view, positions, selected, onToggle, marks, linked, focusNode],
+    [view, marks, t],
+  );
+  const emphasis = useMemo(
+    () => ExplorerDiagram.emphasis(model, view, selected, impact),
+    [model, view, selected, impact],
   );
 
-  const edges = useMemo<FlowEdge[]>(
-    () =>
-      view.edges.map((edge) => {
-        const emphasis: Emphasis =
-          linked === null ? "normal" : linked.edges.has(edge.id) ? "lit" : "faded";
-        const style = strokeOf(edge, emphasis);
-        const data: RouteEdgeData = { points: routes.get(edge.id) };
-        return {
-          id: edge.id,
-          type: "route",
-          source: edge.source,
-          target: edge.target,
-          data,
-          style,
-          markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: style.stroke },
-          // Lit lines are drawn last, over the faded ones they cross.
-          zIndex: emphasis === "lit" ? 5 : 3,
-        };
-      }),
-    [view, routes, linked],
-  );
-
-  // A new layout re-frames the canvas, unless the reader is looking at one node.
+  // The board outlives every render; what it calls back is always the newest.
+  const latest = useRef({ selected, onSelect, onToggle });
+  latest.current = { selected, onSelect, onToggle };
   useEffect(() => {
-    if (focus || selected) return;
-    const frame = requestAnimationFrame(
-      () => void flow.fitView({ padding: 0.12, duration: 200, minZoom: 0.55, maxZoom: 1.2 }),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [positions, flow, focus, selected]);
-
-  useEffect(() => {
-    if (!focus) return;
-    const node = flow.getInternalNode(focus);
-    if (!node) return;
-    const { x, y } = node.internals.positionAbsolute;
-    void flow.setCenter(x + (node.measured.width ?? 0) / 2, y + (node.measured.height ?? 0) / 2, {
-      zoom: 1.1,
-      duration: 300,
+    if (!canvas.current || !map.current) return;
+    const made = new ExplorerStage(canvas.current, map.current, painter(), layout, {
+      pick: (id) => latest.current.onSelect(id === latest.current.selected ? null : id),
+      open: (folder) => latest.current.onToggle(folder),
+      zoomed: (scale) => setZoom(Math.round(scale * 100)),
+      arranging: setArranging,
     });
-  }, [focus, flow]);
+    stage.current = made;
+    return () => {
+      made.destroy();
+      stage.current = null;
+    };
+  }, [painter, layout]);
+
+  useEffect(
+    () => stage.current?.render({ model, emphasis, key: storageKey }),
+    [model, emphasis, storageKey],
+  );
+  useEffect(() => {
+    if (focus) stage.current?.focus(focus.id);
+  }, [focus]);
 
   return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={NODE_TYPES}
-      edgeTypes={EDGE_TYPES}
-      onNodeClick={(_, node) => onSelect(node.id === selected ? null : node.id)}
-      onNodeMouseEnter={(_, node) => setHovered(node.id)}
-      onNodeMouseLeave={() => setHovered(null)}
-      onPaneClick={() => onSelect(null)}
-      nodesConnectable={false}
-      nodesDraggable={false}
-      onlyRenderVisibleElements
-      fitView
-      minZoom={0.1}
-      proOptions={{ hideAttribution: true }}
-      className="ui-graph-canvas"
+    <section
+      aria-label={t("graph.canvas")}
+      className="ui-graph-canvas relative h-full min-h-0 overflow-hidden bg-bg"
     >
-      <Background color="var(--border)" gap={24} />
-      <MiniMap
-        pannable
-        zoomable
-        maskColor="color-mix(in oklch, var(--bg) 70%, transparent)"
-        nodeColor="var(--muted)"
-        className="!bg-surface"
+      <canvas
+        ref={canvas}
+        tabIndex={0}
+        role="img"
+        aria-label={t("graph.canvas.help", { count: model.cards.length })}
+        className="block size-full cursor-grab touch-none select-none outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || selected === null) return;
+          if (model.cards.some((card) => card.id === selected)) onToggle(selected);
+        }}
       />
-      <Controls showInteractive={false} />
-    </ReactFlow>
+      <div className={`${BAR} top-3 right-3`}>
+        {onCloseAll ? (
+          <IconButton
+            size="sm"
+            side="bottom"
+            icon="collapse"
+            label={t("graph.tool.closeAll")}
+            onClick={onCloseAll}
+          />
+        ) : null}
+        <IconButton
+          size="sm"
+          side="bottom"
+          icon="arrange"
+          label={t("graph.tool.arrange")}
+          onClick={() => stage.current?.arrange()}
+        />
+        <GraphLegend />
+        <IconButton
+          size="sm"
+          side="bottom"
+          icon={full ? "shrink" : "expand"}
+          label={full ? t("graph.tool.leaveFull") : t("graph.tool.full")}
+          onClick={() => onFull(!full)}
+        />
+      </div>
+      <div className={`${BAR} bottom-3 left-3`}>
+        <IconButton
+          size="sm"
+          icon="minus"
+          label={t("graph.tool.zoomOut")}
+          onClick={() => stage.current?.zoomBy(1 / 1.4)}
+        />
+        <button
+          type="button"
+          aria-label={t("graph.tool.actualSize", { zoom })}
+          onClick={() => stage.current?.zoomBy(100 / zoom)}
+          className={`${PLAIN_BUTTON} h-8 min-w-12 rounded-md text-center text-fg-muted text-xs tabular-nums hover:bg-muted hover:text-fg pointer-coarse:h-11`}
+        >
+          {zoom}%
+        </button>
+        <IconButton
+          size="sm"
+          icon="plus"
+          label={t("graph.tool.zoomIn")}
+          onClick={() => stage.current?.zoomBy(1.4)}
+        />
+        <IconButton
+          size="sm"
+          icon="fit"
+          label={t("graph.tool.fit")}
+          onClick={() => stage.current?.fit()}
+        />
+      </div>
+      <div aria-hidden="true">
+        <canvas
+          ref={map}
+          className="absolute right-3 bottom-3 hidden h-28 w-44 cursor-pointer touch-none rounded-lg border border-border bg-surface shadow-md transition-[opacity,visibility] duration-(--duration-base) data-whole:invisible data-whole:opacity-0 sm:block"
+        />
+      </div>
+      {arranging > 0 ? (
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-0 top-1/2 m-0 animate-[ui-appear_160ms_ease-out_300ms_backwards] text-center text-fg-muted text-sm"
+        >
+          {t("graph.arranging", { count: arranging })}
+        </p>
+      ) : null}
+    </section>
   );
 }
