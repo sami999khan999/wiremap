@@ -19,6 +19,8 @@ export interface PopoverProps {
   // `ghost` for an icon in a bar; `secondary` beside other bordered buttons in a row.
   readonly variant?: ButtonVariant;
   readonly className?: string;
+  // For a trigger of another size than a button: an icon in a bar of icons.
+  readonly triggerClassName?: string;
 }
 
 // A panel anchored to the control that opened it, closing on Escape, on a press outside
@@ -30,6 +32,7 @@ export function Popover({
   align = "end",
   variant = "ghost",
   className,
+  triggerClassName,
 }: PopoverProps) {
   const container = usePortalContainer();
 
@@ -37,7 +40,7 @@ export function Popover({
     <BasePopover.Root>
       <span className={cn("ui-popover inline-flex", className)}>
         <BasePopover.Trigger
-          className={buttonClassName(variant, "ui-popover__trigger")}
+          className={buttonClassName(variant, cn("ui-popover__trigger", triggerClassName))}
           aria-label={label}
         >
           {trigger}

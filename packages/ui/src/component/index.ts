@@ -30,6 +30,7 @@ export { AlertDialog, type AlertDialogProps, Dialog, type DialogProps } from "./
 export { EmptyState, type EmptyStateProps } from "./empty-state/index.js";
 export { Field, type FieldProps, fieldClassName } from "./field/index.js";
 export { Icon, type IconName, type IconProps, IconRegistry } from "./icon/index.js";
+export { IconButton, type IconButtonProps } from "./icon-button/index.js";
 export { Input, type InputProps, inputClassName, textareaClassName } from "./input/index.js";
 export { Menu, type MenuOption, type MenuProps } from "./menu/index.js";
 export {

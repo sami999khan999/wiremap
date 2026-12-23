@@ -46,6 +46,8 @@ export {
   fieldClassName,
   type HotkeyOptions,
   Icon,
+  IconButton,
+  type IconButtonProps,
   type IconName,
   type IconProps,
   IconRegistry,
