@@ -44,6 +44,8 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
     "@loadbearing/asset": "workspace:*",
     "clsx": "catalog:",
     "glass-scroll": "catalog:",

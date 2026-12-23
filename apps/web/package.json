@@ -14,6 +14,8 @@
     "start": "node --env-file-if-exists=../../.env cluster.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
     "@loadbearing/api-client": "workspace:*",
     "@loadbearing/api-server": "workspace:*",
     "@loadbearing/application": "workspace:*",

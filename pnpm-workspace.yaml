@@ -176,6 +176,8 @@ catalog:
   # The overlay scrollbar for the page and the themed thin bar for every inner scroller.
   # Coloured only from the twelve tokens; see packages/ui/docs/reference/scrollbar.md.
   glass-scroll: ^0.2.0
+  "@fontsource-variable/inter": ^5.3.2
+  "@fontsource-variable/jetbrains-mono": ^5.3.1
   # The graph explorer's canvas and its layout. `feature` renders; ELK runs in a web worker
   # the app supplies, so neither blocks the page on a large graph.
   elkjs: ^0.12.0
