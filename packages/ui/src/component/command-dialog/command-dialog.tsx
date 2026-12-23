@@ -57,7 +57,7 @@ const STATUS = "ui-command__status m-0 px-4 py-6 text-center text-fg-muted text-
 
 // A matched word the server marks with <mark> is tinted, never a fill for the text to sit on.
 const EXCERPT =
-  "ui-command__excerpt truncate text-fg-muted text-xs [&_mark]:bg-[color-mix(in_oklch,var(--primary)_18%,transparent)] [&_mark]:text-fg";
+  "ui-command__excerpt ui-cut text-fg-muted text-xs [&_mark]:bg-[color-mix(in_oklch,var(--primary)_18%,transparent)] [&_mark]:text-fg";
 
 export function CommandDialog({
   label,
@@ -126,7 +126,7 @@ export function CommandDialog({
         {
           // The page dimmed with --bg rather than black, for the reason Sidebar gives.
         }
-        <BaseDialog.Backdrop className="ui-command__backdrop fixed inset-0 z-50 bg-[color-mix(in_oklch,var(--bg)_60%,transparent)]" />
+        <BaseDialog.Backdrop className="ui-command__backdrop ui-fade fixed inset-0 z-50 bg-[color-mix(in_oklch,var(--bg)_60%,transparent)]" />
         <BaseDialog.Popup
           aria-label={label}
           initialFocus={input}
@@ -141,7 +141,7 @@ export function CommandDialog({
             }
             <input
               ref={input}
-              className="ui-command__input h-(--control-height-lg) flex-1 border-0 bg-transparent text-base text-fg [font:inherit] placeholder:text-fg-muted placeholder:opacity-100 focus-visible:shadow-none focus-visible:outline-none"
+              className="ui-command__input h-(--control-height-lg) flex-1 border-0 bg-transparent text-base text-fg placeholder:text-fg-muted placeholder:opacity-100 focus-visible:shadow-none focus-visible:outline-none"
               type="search"
               role="combobox"
               aria-label={label}

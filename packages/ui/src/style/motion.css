@@ -1,0 +1,281 @@
+/* How things open, close and give way. Base UI marks a part while it opens and closes, and
+   keeps it until its transition ends, so one rule here moves it both ways. Closing is faster.
+
+   Under reduced motion nothing moves or grows; what opens still fades, because appearing at
+   once is harder to follow, not easier. */
+
+:root {
+  --duration-fade: 120ms;
+}
+
+.ui-pop,
+.ui-dialog,
+.ui-command,
+.ui-sheet,
+.ui-fade {
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+:is(.ui-pop, .ui-dialog, .ui-command, .ui-fade):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+:is(.ui-pop, .ui-dialog, .ui-command, .ui-sheet, .ui-fade)[data-ending-style] {
+  transition-duration: var(--duration-fast);
+}
+
+.ui-pop {
+  transform-origin: var(--transform-origin);
+}
+
+.ui-pop:is([data-starting-style], [data-ending-style]) {
+  scale: 0.96;
+}
+
+.ui-pop[data-instant] {
+  transition-duration: 0ms;
+}
+
+:is(.ui-dialog, .ui-command):is([data-starting-style], [data-ending-style]) {
+  scale: 0.97;
+}
+
+/* From the bottom edge on a phone, from the side on anything wider. */
+.ui-sheet {
+  transition-duration: 280ms;
+}
+
+.ui-sheet[data-ending-style] {
+  transition-duration: 200ms;
+}
+
+.ui-sheet:is([data-starting-style], [data-ending-style]) {
+  translate: 0 100%;
+}
+
+@media (min-width: 40rem) {
+  .ui-sheet:is([data-starting-style], [data-ending-style]) {
+    translate: 100% 0;
+  }
+}
+
+/* A line that slides from one choice to the next. Base UI and Segmented both set the two
+   measures on it. */
+.ui-marker {
+  position: absolute;
+  left: 0;
+  width: var(--active-tab-width);
+  translate: var(--active-tab-left) 0;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    width var(--duration-base) var(--ease-out);
+}
+
+/* Until the marker is measured, the chosen tab is marked in place. */
+.ui-tabset__list:not(:has(> .ui-marker)) > [data-active] {
+  background: var(--muted);
+}
+
+/* Opening a part of the page: the height moves, and the content fades in with it. */
+.ui-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    visibility var(--duration-fast);
+}
+
+.ui-fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-fold[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-duration: var(--duration-base);
+}
+
+/* What replaces a skeleton fades in once, so the swap is seen as one change. */
+.ui-arrive {
+  animation: ui-appear 160ms var(--ease-out) backwards;
+}
+
+/* Words for a wait that may be over before they are read. */
+.ui-late {
+  animation: ui-appear 160ms var(--ease-out) 400ms backwards;
+}
+
+@keyframes ui-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-pop,
+  .ui-dialog,
+  .ui-command,
+  .ui-sheet,
+  .ui-toast,
+  .ui-fade {
+    transition-property: opacity;
+    transition-duration: var(--duration-fade);
+  }
+
+  :is(.ui-pop, .ui-dialog, .ui-command):is([data-starting-style], [data-ending-style]) {
+    scale: none;
+  }
+
+  .ui-sheet:is([data-starting-style], [data-ending-style]) {
+    translate: none;
+    opacity: 0;
+  }
+}
+
+/* ── notices ─────────────────────────────────────────────────────────────── */
+
+/* Stacked from the bottom, the newest lowest. Base UI measures them, so the others slide over
+   when one leaves. */
+.ui-toast {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  translate: var(--toast-swipe-movement-x, 0)
+    calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--space-2));
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+.ui-toast[data-starting-style] {
+  opacity: 0;
+  translate: 0 100%;
+}
+
+.ui-toast[data-ending-style] {
+  opacity: 0;
+  transition-duration: var(--duration-fast);
+}
+
+.ui-toast[data-limited] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── text and lists that are longer than their room ──────────────────────── */
+
+/* One line that fades out where it is cut. The animation runs only while the text overflows,
+   so text that fits has no fade; an older browser shows dots instead. */
+@property --ui-cut {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ui-edge-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ui-edge-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes ui-cut {
+  from,
+  to {
+    --ui-cut: 2.5rem;
+  }
+}
+
+@keyframes ui-edge-start {
+  from {
+    --ui-edge-start: 0px;
+  }
+  to {
+    --ui-edge-start: 24px;
+  }
+}
+
+@keyframes ui-edge-end {
+  from {
+    --ui-edge-end: 24px;
+  }
+  to {
+    --ui-edge-end: 0px;
+  }
+}
+
+.ui-cut {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ui-cut {
+    text-overflow: clip;
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--ui-cut)), transparent);
+    animation: ui-cut 1s linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  :is(a, button):focus-visible > .ui-cut {
+    mask-image: none;
+  }
+
+  /* A row or a table that scrolls sideways fades at the side that has more. */
+  .ui-scroll-x {
+    mask: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--ui-edge-start),
+      #000 calc(100% - var(--ui-edge-end)),
+      transparent
+    );
+    animation:
+      ui-edge-start 1s linear both,
+      ui-edge-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0px 24px,
+      calc(100% - 24px) 100%;
+  }
+
+  .ui-scroll-y {
+    mask: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--ui-edge-start),
+      #000 calc(100% - var(--ui-edge-end)),
+      transparent
+    );
+    animation:
+      ui-edge-start 1s linear both,
+      ui-edge-end 1s linear both;
+    animation-timeline: scroll(self block);
+    animation-range:
+      0px 24px,
+      calc(100% - 24px) 100%;
+  }
+}
+
+.ui-scroll-x {
+  overflow-x: auto;
+}
+
+.ui-scroll-y {
+  overflow-y: auto;
+}

@@ -1,5 +1,13 @@
 {
   "title": "Reference",
   "description": "One page per export with reasoning that outgrew a two-line comment",
-  "pages": ["theming", "palette", "popover", "docs-primitives", "scrollbar", "shell-primitives"]
+  "pages": [
+    "theming",
+    "palette",
+    "popover",
+    "docs-primitives",
+    "scrollbar",
+    "shell-primitives",
+    "feedback-primitives"
+  ]
 }

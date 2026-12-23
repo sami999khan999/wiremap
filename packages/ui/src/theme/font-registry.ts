@@ -8,9 +8,12 @@ export interface FontMeta {
 // Reading font choice as a *token override* rather than a theme is what keeps the two
 // independent: a reader can pick a serif face without also picking a colour scheme.
 const FONTS = {
-  sans: { label: "Inter", stack: '"Inter", system-ui, sans-serif' },
+  sans: { label: "Inter", stack: '"Inter Variable", "Inter", system-ui, sans-serif' },
   serif: { label: "Serif", stack: "ui-serif, Georgia, Cambria, serif" },
-  mono: { label: "Monospace", stack: '"JetBrains Mono", ui-monospace, monospace' },
+  mono: {
+    label: "Monospace",
+    stack: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+  },
 } as const satisfies Record<string, FontMeta>;
 
 export type FontKey = keyof typeof FONTS;

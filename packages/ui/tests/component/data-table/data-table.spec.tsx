@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DataTable, type TableColumn } from "../../../src/component/data-table/data-table.js";
 
@@ -87,5 +87,36 @@ describe("DataTable.Skeleton", () => {
 
     expect(container.querySelectorAll(".ui-data-table__skeleton-row")).toHaveLength(3);
     expect(container.querySelectorAll(".ui-data-table__skeleton-cell")).toHaveLength(12);
+  });
+
+  it("sorts by a column that can be, with nothing last either way", () => {
+    const rows = [
+      { id: "a", name: "a", count: 2 },
+      { id: "b", name: "b", count: 0 },
+      { id: "c", name: "c", count: 9 },
+    ];
+    const columns: readonly TableColumn<Row>[] = [
+      { key: "name", header: "Name", cell: (row) => row.name },
+      {
+        key: "count",
+        header: "Count",
+        cell: (row) => row.count,
+        sort: (row) => (row.count === 0 ? null : row.count),
+      },
+    ];
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.textContent?.[0]);
+    render(<DataTable columns={columns} rows={rows} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Count" }));
+    const first = names();
+    fireEvent.click(screen.getByRole("button", { name: "Count" }));
+
+    expect([first, names()].map((order) => order.join(""))).toEqual(
+      expect.arrayContaining(["acb", "cab"]),
+    );
   });
 });

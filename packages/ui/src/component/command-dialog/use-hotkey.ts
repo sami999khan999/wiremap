@@ -3,6 +3,8 @@ import { useEffect, useRef } from "../../import.js";
 export interface HotkeyOptions {
   // Ctrl on Windows and Linux, Cmd on macOS: whichever the reader's platform means.
   readonly mod?: boolean;
+  // Off while another part of the page has the same key.
+  readonly enabled?: boolean;
 }
 
 // One document listener per call, and the handler read through a ref so a re-render with
@@ -10,6 +12,7 @@ export interface HotkeyOptions {
 export function useHotkey(key: string, handler: () => void, options: HotkeyOptions = {}): void {
   const latest = useRef(handler);
   const mod = options.mod ?? false;
+  const enabled = options.enabled ?? true;
 
   // After render rather than during it, which React allows no ref write in.
   useEffect(() => {
@@ -17,6 +20,7 @@ export function useHotkey(key: string, handler: () => void, options: HotkeyOptio
   });
 
   useEffect(() => {
+    if (!enabled) return;
     const wanted = key.toLowerCase();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== wanted) return;
@@ -26,5 +30,5 @@ export function useHotkey(key: string, handler: () => void, options: HotkeyOptio
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [key, mod]);
+  }, [key, mod, enabled]);
 }

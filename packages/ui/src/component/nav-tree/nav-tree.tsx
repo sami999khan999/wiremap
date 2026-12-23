@@ -48,7 +48,7 @@ interface BranchProps {
 }
 
 const LINK =
-  "ui-nav-tree__link flex min-h-(--control-height) w-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-1 text-left text-fg-muted no-underline [font:inherit] transition-colors duration-(--duration-fast) hover:bg-muted hover:text-fg";
+  "ui-nav-tree__link flex min-h-(--control-height) w-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-1 text-left text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-muted hover:text-fg";
 
 // A primary-tinted pill with --fg text: --primary text on a color-mix tint is a pairing
 // check-contrast.mjs cannot see, --fg on a near-page background is one it asserts.
@@ -95,7 +95,7 @@ function content(node: NavTreeNode, active = false): ReactNode {
           className={cn("ui-nav-tree__icon shrink-0", active && "text-primary")}
         />
       ) : null}
-      <span className="ui-nav-tree__label min-w-0 flex-1 truncate">{node.label}</span>
+      <span className="ui-nav-tree__label ui-cut flex-1">{node.label}</span>
       {node.kind === "link" ? (
         <Icon name="external" size={14} className="ui-nav-tree__external shrink-0 text-fg-muted" />
       ) : null}
@@ -148,7 +148,7 @@ function Branch({ node, activeId, renderLink, expandLabel, collapseLabel }: Bran
       <li className="ui-nav-tree__section [&+&]:mt-5">
         <button
           type="button"
-          className="ui-nav-tree__heading m-0 mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border-0 bg-transparent px-2 py-1 text-left font-semibold text-fg text-sm [font:inherit] hover:bg-muted [&_svg]:text-fg-muted [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) aria-expanded:[&_svg]:rotate-90"
+          className="ui-nav-tree__heading m-0 mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border-0 bg-transparent px-2 py-1 text-left font-semibold text-fg text-sm hover:bg-muted [&_svg]:text-fg-muted [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) aria-expanded:[&_svg]:rotate-90"
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => {

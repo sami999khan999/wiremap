@@ -18,7 +18,12 @@
   }
 }
 
-/* A form or a settings column reads better short. */
+/* Settings: forms beside tables of five columns. */
+.ui-page--medium {
+  max-width: 58rem;
+}
+
+/* A form reads better short. */
 .ui-page--narrow {
   max-width: 46rem;
 }
@@ -93,6 +98,34 @@
   max-width: 100%;
 }
 
+.ui-page > .ui-callout,
+.ui-page > .ui-empty-state {
+  width: 100%;
+}
+
+/* A block inside a panel is as wide as the panel: only words and buttons are their own size. */
+.ui-page > :is(section, form) > :where(div, form, section, ul, ol, dl, table, fieldset) {
+  width: 100%;
+}
+
+/* Tabs on a page are as wide as their names; in a side panel they fill it. */
+.ui-page .ui-tabset__list {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ui-page .ui-tabset {
+  gap: var(--space-4);
+}
+
+/* An empty list inside a panel is already in a box. */
+.ui-page section .ui-empty-state {
+  width: 100%;
+  border: 0;
+  padding: var(--space-6) var(--space-4);
+  background: transparent;
+}
+
 /* A panel inside a panel is a group, set off by a rule rather than a second box. */
 .ui-page section section,
 .ui-page section fieldset:not(.ui-setting) {
@@ -153,16 +186,6 @@
   border-bottom: 0;
 }
 
-.ui-page a:not([class]) {
-  color: var(--primary);
-  text-underline-offset: 0.2em;
-}
-
-.ui-page > .ui-callout,
-.ui-page > .ui-empty-state {
-  width: 100%;
-}
-
 /* Forms stack their fields and keep a field to a readable length, whatever panel holds them. */
 .ui-page form {
   display: flex;
@@ -175,6 +198,11 @@
 .ui-page form .ui-field {
   width: 100%;
   max-width: 40rem;
+}
+
+/* In a grid the columns set the width. */
+.ui-page form:is(.grid, .grid\!) .ui-field {
+  max-width: none;
 }
 
 .ui-page form .ui-callout {
@@ -200,76 +228,6 @@
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg);
-}
-
-/* The dashboard's sections: one tile per module, icon over name. */
-.ui-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: var(--space-3);
-  width: 100%;
-}
-
-.ui-tile {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  color: var(--fg);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background var(--duration-fast) var(--ease-out);
-}
-
-.ui-tile:hover {
-  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
-  background: color-mix(in oklch, var(--primary) 6%, var(--bg));
-}
-
-.ui-tile svg {
-  flex: none;
-  color: var(--primary);
-}
-
-/* A row of choices of which exactly one is set, as one joined control. */
-.ui-segmented {
-  display: inline-flex;
-  padding: 2px;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--muted);
-}
-
-.ui-segmented button {
-  height: var(--control-height-sm);
-  padding-inline: var(--space-3);
-  border: 0;
-  border-radius: calc(var(--radius-md) - 2px);
-  background: transparent;
-  color: var(--fg-muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out);
-}
-
-.ui-segmented button:hover {
-  color: var(--fg);
-}
-
-.ui-segmented button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow-sm);
 }
 
 .ui-page fieldset.ui-setting,

@@ -5,6 +5,7 @@
 // Behaviour only: focus, keyboard, dismissal and ARIA. Every part is styled here.
 export { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 export { Avatar as BaseAvatar } from "@base-ui/react/avatar";
+export { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 export { Dialog as BaseDialog } from "@base-ui/react/dialog";
 export { Menu as BaseMenu } from "@base-ui/react/menu";
 export { Popover as BasePopover } from "@base-ui/react/popover";
@@ -12,6 +13,7 @@ export { Radio as BaseRadio } from "@base-ui/react/radio";
 export { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 export { Select as BaseSelect } from "@base-ui/react/select";
 export { Tabs as BaseTabs } from "@base-ui/react/tabs";
+export { Toast as BaseToast } from "@base-ui/react/toast";
 export { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 // ── @loadbearing/asset ───────────────────────────────────────────────────────
 export { type IconName, IconRegistry } from "@loadbearing/asset";
@@ -36,6 +38,7 @@ export type {
   ReactElement,
   ReactNode,
   Ref,
+  RefObject,
   TextareaHTMLAttributes,
 } from "react";
 export {
@@ -47,6 +50,7 @@ export {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,

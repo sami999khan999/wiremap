@@ -15,7 +15,14 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="ui-empty-state flex flex-col items-center gap-3 rounded-lg border border-border bg-surface px-6 py-12 text-center text-fg-muted">
-      {icon ? <Icon name={icon} size={32} /> : null}
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className="ui-empty-state__icon mb-1 inline-flex size-14 items-center justify-center rounded-xl border border-border bg-bg text-primary"
+        >
+          <Icon name={icon} size={26} />
+        </span>
+      ) : null}
       <p className="ui-empty-state__title m-0 font-semibold text-fg text-lg">{title}</p>
       {description ? (
         <p className="ui-empty-state__description m-0 max-w-[42ch] text-fg-muted text-sm">

@@ -53,4 +53,23 @@ describe("Select", () => {
 
     expect(onValueChange).toHaveBeenCalledWith("admin");
   });
+
+  // Eight is where a list stops being read at a glance.
+  it("finds an option by typing once the list is long", async () => {
+    const onValueChange = vi.fn();
+    const options = Array.from({ length: 9 }, (_, index) => ({
+      value: `folder-${index}`,
+      label: `packages/part-${index}`,
+    }));
+    render(<Select label="Folder" options={options} onValueChange={onValueChange} />);
+
+    fireEvent.click(screen.getByRole("combobox", { name: /Folder/ }));
+    const search = await screen.findByPlaceholderText("Search");
+    fireEvent.change(search, { target: { value: "part-7" } });
+
+    expect(await screen.findAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(onValueChange).toHaveBeenCalledWith("folder-7");
+  });
 });

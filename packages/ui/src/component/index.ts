@@ -18,6 +18,7 @@ export {
   type SearchTriggerProps,
   useHotkey,
 } from "./command-dialog/index.js";
+export { CutText, type CutTextProps, HintLayer } from "./cut-text/index.js";
 export {
   DataTable,
   type DataTableProps,
@@ -26,9 +27,16 @@ export {
   type TableColumn,
   type TableRow,
 } from "./data-table/index.js";
+export {
+  CalendarMonth,
+  DateField,
+  type DateFieldLabels,
+  type DateFieldProps,
+} from "./date-field/index.js";
 export { AlertDialog, type AlertDialogProps, Dialog, type DialogProps } from "./dialog/index.js";
 export { EmptyState, type EmptyStateProps } from "./empty-state/index.js";
 export { Field, type FieldProps, fieldClassName } from "./field/index.js";
+export { Fold, type FoldProps } from "./fold/index.js";
 export { Icon, type IconName, type IconProps, IconRegistry } from "./icon/index.js";
 export { IconButton, type IconButtonProps } from "./icon-button/index.js";
 export { Input, type InputProps, inputClassName, textareaClassName } from "./input/index.js";
@@ -41,7 +49,13 @@ export {
   type NavTreeProps,
   type RenderNavLink,
 } from "./nav-tree/index.js";
-export { Page, type PageProps, type PageWidth } from "./page/index.js";
+export {
+  Page,
+  PageHeader,
+  type PageHeaderProps,
+  type PageProps,
+  type PageWidth,
+} from "./page/index.js";
 export { PageScrollbar, type PageScrollbarProps } from "./page-scrollbar/index.js";
 export { PasswordInput, type PasswordInputProps } from "./password-input/index.js";
 export { Popover, type PopoverAlign, type PopoverProps } from "./popover/index.js";
@@ -51,8 +65,23 @@ export { ReaderLayout, type ReaderLayoutProps, readerClassName } from "./reader-
 export { ResizablePanels, type ResizablePanelsProps } from "./resizable-panels/index.js";
 export { RoleDot, type RoleDotProps, type RoleTone } from "./role-dot/index.js";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area/index.js";
+export {
+  Segmented,
+  type SegmentedOption,
+  type SegmentedProps,
+  useMarker,
+} from "./segmented/index.js";
 export { Select, type SelectOption, type SelectProps, type SelectVariant } from "./select/index.js";
+export { Sheet, type SheetProps } from "./sheet/index.js";
 export { Sidebar, type SidebarProps } from "./sidebar/index.js";
+export {
+  Skeleton,
+  SkeletonLines,
+  type SkeletonLinesProps,
+  useLastCount,
+  useWaiting,
+} from "./skeleton/index.js";
+export { Spinner, type SpinnerProps } from "./spinner/index.js";
 export { type BadgeTone, StatusBadge, type StatusBadgeProps } from "./status-badge/index.js";
 export { type TabItem, Tabs, type TabsProps } from "./tabs/index.js";
 export { Textarea, type TextareaProps } from "./textarea/index.js";
@@ -61,5 +90,14 @@ export {
   type ThemeToggleProps,
   type ThemeToggleSystem,
 } from "./theme-toggle/index.js";
+export {
+  type ToastNotice,
+  ToastProvider,
+  type ToastProviderProps,
+  type Toasts,
+  type ToastTone,
+  useToasts,
+} from "./toast/index.js";
 export { Toc, type TocItem, type TocProps } from "./toc/index.js";
 export { Tooltip, type TooltipProps } from "./tooltip/index.js";
+export { When, type WhenProps } from "./when/index.js";

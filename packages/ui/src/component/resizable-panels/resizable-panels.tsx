@@ -23,6 +23,9 @@ export interface ResizablePanelsProps {
   readonly max?: number;
   // Widths are remembered per viewer in localStorage under this key, when given.
   readonly storageKey?: string;
+  // What a narrow screen shows: all three under each other, or only the middle one, for a
+  // caller that opens the others in a sheet.
+  readonly narrow?: "stack" | "center";
   readonly className?: string;
 }
 
@@ -41,6 +44,7 @@ export function ResizablePanels({
   min = 180,
   max = 560,
   storageKey,
+  narrow = "stack",
   className,
 }: ResizablePanelsProps) {
   const [widths, setWidths] = useState({ start: defaultStart, end: defaultEnd });
@@ -70,6 +74,7 @@ export function ResizablePanels({
     [storageKey],
   );
 
+  const side = narrow === "center" ? "hidden lg:block" : undefined;
   const style = {
     "--panes-start": start ? `${widths.start}px` : "0px",
     "--panes-end": end ? `${widths.end}px` : "0px",
@@ -84,7 +89,9 @@ export function ResizablePanels({
       style={style}
     >
       {start ? (
-        <div className="ui-resizable-panels__start min-h-0 min-w-0 overflow-hidden">{start}</div>
+        <div className={cn("ui-resizable-panels__start min-h-0 min-w-0 overflow-hidden", side)}>
+          {start}
+        </div>
       ) : (
         <div />
       )}
@@ -100,7 +107,14 @@ export function ResizablePanels({
       ) : (
         <div />
       )}
-      <div className="ui-resizable-panels__center min-h-0 min-w-0 overflow-hidden">{children}</div>
+      <div
+        className={cn(
+          "ui-resizable-panels__center min-h-0 min-w-0 overflow-hidden",
+          narrow === "center" && "flex-1",
+        )}
+      >
+        {children}
+      </div>
       {end ? (
         <Divider
           label={endLabel}
@@ -114,7 +128,9 @@ export function ResizablePanels({
         <div />
       )}
       {end ? (
-        <div className="ui-resizable-panels__end min-h-0 min-w-0 overflow-hidden">{end}</div>
+        <div className={cn("ui-resizable-panels__end min-h-0 min-w-0 overflow-hidden", side)}>
+          {end}
+        </div>
       ) : (
         <div />
       )}
@@ -173,7 +189,7 @@ function Divider({ label, value, min, max, onChange, direction }: DividerProps) 
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onKeyDown={onKeyDown}
-      className="ui-resizable-panels__divider hidden w-1 cursor-col-resize bg-border outline-none transition-colors hover:bg-primary focus-visible:bg-ring lg:block"
+      className="ui-resizable-panels__divider relative z-10 hidden w-px cursor-col-resize touch-none bg-border outline-none transition-colors duration-(--duration-fast) after:absolute after:inset-y-0 after:-left-1.5 after:w-3 hover:bg-primary focus-visible:bg-ring active:bg-primary lg:block"
     />
   );
 }

@@ -17,6 +17,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A control speaks in the page's voice: the browser gives buttons and fields a font, a size
+   and a colour of their own. */
+:where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* A link is the accent, and underlined once it is pointed at. */
+:where(a) {
+  color: var(--primary);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+:where(a:hover) {
+  text-decoration: underline;
+}
+
 /* One focus rule for the whole system, and :focus-visible rather than :focus so a mouse
    click does not leave a ring behind. Every control below inherits this and none of
    them restate it. */

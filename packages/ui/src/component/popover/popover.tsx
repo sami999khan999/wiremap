@@ -51,11 +51,11 @@ export function Popover({
         // and a hidden one would fetch on every page that renders the trigger.
       }
       <BasePopover.Portal container={container}>
-        <BasePopover.Positioner side="bottom" align={align} sideOffset={4} className="z-20">
+        <BasePopover.Positioner side="bottom" align={align} sideOffset={6} className="z-50">
           <BasePopover.Popup
             aria-label={label}
             className={cn(
-              "ui-popover__panel",
+              "ui-popover__panel ui-pop",
               `ui-popover__panel--${align}`,
               "min-w-72 max-w-[min(24rem,calc(100vw-1rem))] rounded-md border border-border bg-surface p-2 text-fg shadow-md outline-none",
             )}

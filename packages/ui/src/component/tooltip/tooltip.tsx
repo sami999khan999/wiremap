@@ -18,7 +18,7 @@ export function Tooltip({ label, children, side = "top" }: TooltipProps) {
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner side={side} sideOffset={6} className="z-50">
-          <BaseTooltip.Popup className="ui-tooltip max-w-64 rounded-sm border border-border bg-surface px-2 py-1 text-fg text-xs shadow-md">
+          <BaseTooltip.Popup className="ui-tooltip ui-pop max-w-64 rounded-sm border border-border bg-surface px-2 py-1 text-fg text-xs shadow-md">
             {label}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>

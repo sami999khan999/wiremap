@@ -5,6 +5,10 @@
 /* What a design is built on: the sizes, the twelve colours per theme, and the twelve as
    Tailwind's palette. */
 @import "./token.css";
+/* The two families themselves, served by the app: a name alone shows whatever the reader's
+   system has. Each file is fetched only for the letters a page uses. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "./color/slate.css";
 @import "./color/ocean.css";
 @import "./color/forest.css";
@@ -18,6 +22,7 @@
    renderer writes into stored docs. In the components layer, so a utility beats them. */
 @import "./base.css" layer(components);
 @import "./page.css" layer(components);
+@import "./motion.css" layer(components);
 @import "./markdown/callout.css" layer(components);
 @import "./markdown/card.css" layer(components);
 @import "./markdown/code-block.css" layer(components);

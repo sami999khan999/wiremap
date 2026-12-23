@@ -58,8 +58,8 @@ export function ActionMenu({
         {trigger}
       </BaseMenu.Trigger>
       <BaseMenu.Portal container={container}>
-        <BaseMenu.Positioner side={side} align={align} sideOffset={4} className="z-20">
-          <BaseMenu.Popup className="ui-action-menu__panel min-w-56 max-w-[min(20rem,calc(100vw-1rem))] rounded-md border border-border bg-surface p-1 text-fg shadow-md outline-none">
+        <BaseMenu.Positioner side={side} align={align} sideOffset={6} className="z-50">
+          <BaseMenu.Popup className="ui-action-menu__panel ui-pop min-w-56 max-w-[min(20rem,calc(100vw-1rem))] rounded-md border border-border bg-surface p-1 text-fg shadow-md outline-none">
             {header ? (
               <div className="ui-action-menu__header border-b border-border px-2 pb-2 pt-1 text-sm">
                 {header}
@@ -90,16 +90,14 @@ ActionMenu.entry = (entry: ActionMenuEntry): ReactNode => {
       disabled={entry.disabled}
       onClick={entry.onSelect}
       className={cn(
-        "ui-action-menu__item flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-muted",
+        "ui-action-menu__item flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none pointer-coarse:min-h-11 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-muted",
         entry.tone === "danger" ? "text-danger" : "text-fg",
       )}
     >
       {entry.icon ? <Icon name={entry.icon} size={16} /> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{entry.label}</span>
-        {entry.detail ? (
-          <span className="truncate text-xs text-fg-muted">{entry.detail}</span>
-        ) : null}
+        <span className="ui-cut">{entry.label}</span>
+        {entry.detail ? <span className="ui-cut text-xs text-fg-muted">{entry.detail}</span> : null}
       </span>
       {entry.checked ? <Icon name="check" size={16} /> : null}
     </BaseMenu.Item>

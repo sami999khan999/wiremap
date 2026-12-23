@@ -1,7 +1,7 @@
 import { cn } from "../../class-name/index.js";
 import type { ReactNode } from "../../import.js";
 
-export type PageWidth = "wide" | "narrow" | "embedded";
+export type PageWidth = "wide" | "medium" | "narrow" | "embedded";
 
 export interface PageProps {
   readonly width?: PageWidth;
@@ -11,6 +11,7 @@ export interface PageProps {
 
 const WIDTH: Readonly<Record<PageWidth, string>> = Object.freeze({
   wide: "",
+  medium: "ui-page--medium",
   narrow: "ui-page--narrow",
   embedded: "ui-page--embedded",
 });

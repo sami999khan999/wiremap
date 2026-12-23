@@ -135,29 +135,30 @@ export function AppShell({
           aria-label={openLabel}
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-fg hover:bg-muted"
+          className="-ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-fg hover:bg-muted"
         >
           <Icon name="menu" size={18} />
         </button>
         {brand}
       </div>
 
-      {open ? (
-        <button
-          type="button"
-          aria-label={closeLabel}
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 cursor-default border-0 bg-[color-mix(in_oklch,var(--bg)_60%,transparent)] md:hidden"
-        />
-      ) : null}
+      <button
+        type="button"
+        aria-label={closeLabel}
+        onClick={() => setOpen(false)}
+        className={cn(
+          "fixed inset-0 z-30 cursor-default border-0 bg-[color-mix(in_oklch,var(--bg)_60%,transparent)] transition-[opacity,visibility] duration-(--duration-base) md:hidden",
+          open ? "opacity-100" : "invisible opacity-0",
+        )}
+      />
 
       <aside
         aria-label={sidebarLabel}
         style={{ "--sidebar-width": `${width}px` } as CSSProperties}
         className={cn(
-          "ui-app-shell__sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-border bg-surface transition-transform duration-(--duration-base)",
+          "ui-app-shell__sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-border bg-surface transition-[translate,visibility] duration-(--duration-base) ease-(--ease-out) motion-reduce:transition-none",
           "md:sticky md:top-0 md:z-auto md:h-dvh md:w-(--sidebar-width) md:shrink-0 md:translate-x-0 md:transition-none",
-          open ? "translate-x-0 shadow-lg" : "-translate-x-full",
+          open ? "translate-x-0 shadow-lg" : "-translate-x-full max-md:invisible",
         )}
       >
         {sidebar}
