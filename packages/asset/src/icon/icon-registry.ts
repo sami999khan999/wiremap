@@ -36,6 +36,7 @@ export const ICON_NAMES = [
   "lock",
   "logout",
   "menu",
+  "more",
   "minus",
   "monitor",
   "moon",

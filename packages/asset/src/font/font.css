@@ -1,13 +1,13 @@
-/* Every @font-face the product ships, declared once. Imported by packages/ui/src/style/token.css
+/* Every @font-face an operator adds, declared once. Imported by packages/ui/src/style/token.css
    and nowhere else.
 
-   Nothing is declared here, because no binary ships in this repository. The stack in
-   typography.css still names Inter and JetBrains Mono first, so an operator who drops
-   inter-variable.woff2 into this directory and adds the block below gets them:
+   Nothing is declared here: Inter and JetBrains Mono come with packages/ui, from
+   @fontsource-variable, and packages/ui/src/style/index.css imports them. A face of your own
+   goes here, with its file beside it:
 
    @font-face {
-     font-family: "Inter";
-     src: url("./inter-variable.woff2") format("woff2-variations");
+     font-family: "Your Face";
+     src: url("./your-face-variable.woff2") format("woff2-variations");
      font-weight: 100 900;
      font-style: normal;
      font-display: swap;
