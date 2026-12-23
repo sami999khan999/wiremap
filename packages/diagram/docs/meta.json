@@ -1,0 +1,5 @@
+{
+  "title": "diagram",
+  "description": "The map of cards and lines, painted on one canvas from a worker",
+  "pages": ["index", "reference"]
+}

@@ -26,6 +26,7 @@ export default {
         "web",
         "worker",
         "graph",
+        "diagram",
         "analyzer",
         "cli",
         "dispatcher",

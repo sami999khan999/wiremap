@@ -86,6 +86,7 @@
         "packages/content/**",
         "packages/asset/**",
         "packages/graph/**",
+        "packages/diagram/**",
         "apps/web/src/**"
       ],
       "linter": {

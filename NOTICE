@@ -1,0 +1,11 @@
+Wiremap
+Licensed under the GNU Affero General Public License, version 3. See LICENSE.
+
+The map in packages/diagram follows the approach of Liam ERD: cards painted on one canvas, with
+detail that depends on the zoom.
+
+  Liam ERD
+  https://github.com/liam-hq/liam
+  Copyright ROUTE06, Inc.
+  Licensed under the Apache License, Version 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
