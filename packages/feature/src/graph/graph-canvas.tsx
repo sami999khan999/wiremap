@@ -1,6 +1,6 @@
 import type { CommentMark } from "../comment/index.js";
 import { useMessages } from "../i18n/index.js";
-import { IconButton, useEffect, useMemo, useRef, useState } from "../import.js";
+import { IconButton, Spinner, useEffect, useMemo, useRef, useState } from "../import.js";
 import { ExplorerDiagram } from "./explorer-diagram.js";
 import type { GraphLayouter } from "./explorer-layout.js";
 import type { ExplorerView } from "./explorer-model.js";
@@ -181,8 +181,9 @@ export function GraphCanvas({
       {arranging > 0 ? (
         <p
           role="status"
-          className="pointer-events-none absolute inset-x-0 top-1/2 m-0 animate-[ui-appear_160ms_ease-out_300ms_backwards] text-center text-fg-muted text-sm"
+          className="ui-late pointer-events-none absolute inset-0 m-0 flex items-center justify-center gap-3 text-fg-muted text-sm"
         >
+          <Spinner />
           {t("graph.arranging", { count: arranging })}
         </p>
       ) : null}

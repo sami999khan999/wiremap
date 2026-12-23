@@ -145,7 +145,7 @@ export function AskPanel({ projectId, document, selected, onSelect }: AskPanelPr
                   )}
                 </p>
                 {turn.files !== undefined ? (
-                  <p className="m-0 mt-1 text-[11px] text-fg-muted">
+                  <p className="m-0 mt-1 text-xs text-fg-muted">
                     {turn.cached ? `${t("ask.cached")} · ` : ""}
                     {t("ask.grounded", { count: turn.files })}
                   </p>

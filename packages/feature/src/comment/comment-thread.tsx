@@ -8,6 +8,7 @@ import {
   type ProjectId,
   useApiClient,
   useState,
+  When,
 } from "../import.js";
 import { CommentBody } from "./comment-body.js";
 import { CommentComposer } from "./comment-composer.js";
@@ -54,9 +55,7 @@ function CommentItem({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
           <span className="font-semibold">{comment.authorName}</span>
-          <time className="text-fg-muted" dateTime={comment.createdAt.toISOString()}>
-            {comment.createdAt.toLocaleString()}
-          </time>
+          <When date={comment.createdAt} className="text-fg-muted" />
           {comment.editedAt ? <span className="text-fg-muted">{t("comment.edited")}</span> : null}
           {comment.pinned ? <span className="text-primary">{t("comment.pinned")}</span> : null}
           {comment.resolvedAt ? (
@@ -138,7 +137,7 @@ export function CommentThread(props: CommentThreadProps) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="m-0 text-xs font-semibold uppercase text-fg-muted">
+      <h3 className="m-0 font-medium text-fg-muted text-xs">
         {t("comment.title", { count: mine.length })}
       </h3>
       {roots.length === 0 ? <p className="m-0 text-xs text-fg-muted">{t("comment.none")}</p> : null}

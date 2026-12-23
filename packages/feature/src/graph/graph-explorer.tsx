@@ -1,10 +1,14 @@
 import type { CommentMark } from "../comment/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
+  Button,
   type CommentTarget,
+  CutText,
   type GraphDocument,
+  Icon,
   type ReactNode,
   ResizablePanels,
+  Sheet,
   Tabs,
   useCallback,
   useEffect,
@@ -18,7 +22,7 @@ import { GraphCanvas, type GraphFocus } from "./graph-canvas.js";
 import { GraphSearch } from "./graph-search.js";
 import { NodeDetail } from "./node-detail.js";
 import { OverviewPanel } from "./overview-panel.js";
-import { PartialBanner } from "./partial-banner.js";
+import { PartialNote } from "./partial-note.js";
 import { RoleSidebar } from "./role-sidebar.js";
 
 export interface GraphExplorerProps {
@@ -81,6 +85,7 @@ export function GraphExplorer({
   const [focus, setFocus] = useState<GraphFocus | null>(selected ? { id: selected } : null);
   const [tab, setTab] = useState("overview");
   const [full, setFull] = useState(false);
+  const [sheet, setSheet] = useState<"filters" | "panel" | null>(null);
 
   // Once: a bare link goes on where this viewer left the map, and a link to a file opens the
   // folders around it.
@@ -140,67 +145,80 @@ export function GraphExplorer({
     [state.expanded, onState],
   );
 
+  const filters = <RoleSidebar document={document} view={view} state={state} onState={onState} />;
+  const panel = (onPicked: () => void) => {
+    const go = (path: string | null) => {
+      select(path);
+      onPicked();
+    };
+    const facts = selected ? (
+      <NodeDetail
+        document={document}
+        view={view}
+        path={selected}
+        impact={impact}
+        onImpact={(next) => onState({ impact: next })}
+        onSelect={go}
+        onToggle={(id) => {
+          toggle(id);
+          setFocus({ id });
+          onPicked();
+        }}
+        onClose={() => go(null)}
+        thread={comments?.thread({
+          kind: files.has(selected) ? "file" : "folder",
+          key: selected,
+        })}
+      />
+    ) : (
+      <OverviewPanel document={document} onSelect={go} notes={comments?.notes(go)} />
+    );
+    if (!renderAsk) return <div className="h-full overflow-y-auto bg-surface">{facts}</div>;
+    return (
+      <Tabs
+        className="h-full bg-surface [&>.ui-tabset__list]:m-3 [&>.ui-tabset__list]:mb-0"
+        label={t("graph.title")}
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          {
+            value: "overview",
+            label: selected ? t("graph.tab.detail") : t("graph.tab.overview"),
+          },
+          { value: "ask", label: t("graph.tab.ask") },
+        ]}
+      >
+        {(value) =>
+          value === "ask" ? (
+            renderAsk(selected, go)
+          ) : (
+            <div className="h-full overflow-y-auto">{facts}</div>
+          )
+        }
+      </Tabs>
+    );
+  };
+
   return (
     <div
       className={
-        full
-          ? "fixed inset-0 z-40 flex flex-col bg-bg"
-          : "flex min-h-[520px] flex-1 flex-col border-border border-t"
+        full ? "fixed inset-0 z-40 flex flex-col bg-bg" : "flex min-h-[420px] flex-1 flex-col"
       }
     >
-      <PartialBanner document={document} />
       <ResizablePanels
         className="min-h-0 flex-1"
         storageKey="wiremap.explorer"
-        start={<RoleSidebar document={document} view={view} state={state} onState={onState} />}
-        end={
-          <Tabs
-            label={t("graph.title")}
-            value={renderAsk ? tab : "overview"}
-            onValueChange={setTab}
-            items={[
-              {
-                value: "overview",
-                label: state.selected ? t("graph.tab.detail") : t("graph.tab.overview"),
-              },
-              ...(renderAsk ? [{ value: "ask", label: t("graph.tab.ask") }] : []),
-            ]}
-          >
-            {(value) =>
-              value === "ask" && renderAsk ? (
-                renderAsk(state.selected, select)
-              ) : state.selected ? (
-                <div className="h-full overflow-y-auto">
-                  <NodeDetail
-                    document={document}
-                    path={state.selected}
-                    impact={state.impact}
-                    onImpact={(impact) => onState({ impact })}
-                    onSelect={select}
-                    onClose={() => select(null)}
-                    thread={comments?.thread({
-                      kind: files.has(state.selected) ? "file" : "folder",
-                      key: state.selected,
-                    })}
-                  />
-                </div>
-              ) : (
-                <div className="h-full overflow-y-auto">
-                  <OverviewPanel
-                    document={document}
-                    onSelect={select}
-                    notes={comments?.notes(select)}
-                  />
-                </div>
-              )
-            }
-          </Tabs>
-        }
+        narrow="center"
+        start={filters}
+        end={panel(() => undefined)}
       >
         <div className="flex h-full min-w-0 flex-col">
-          <div className="flex flex-wrap items-center gap-2 border-border border-b bg-surface px-3 py-2">
+          <div className="@container flex items-center gap-2 border-border border-b bg-surface px-3 py-2">
             <GraphSearch document={document} onSelect={select} />
             {toolbar}
+            <div className="ml-auto">
+              <PartialNote document={document} />
+            </div>
           </div>
           <div className="min-h-0 flex-1">
             <GraphCanvas
@@ -219,8 +237,43 @@ export function GraphExplorer({
               onFull={setFull}
             />
           </div>
+          {
+            // A phone has room for the map alone: what stands beside it elsewhere opens over it.
+          }
+          <div className="flex items-center gap-2 border-border border-t bg-surface p-2 lg:hidden">
+            <Button variant="secondary" onClick={() => setSheet("filters")}>
+              <Icon name="filter" size={16} />
+              {t("graph.filters")}
+            </Button>
+            <Button
+              variant="secondary"
+              className="min-w-0 flex-1 justify-between"
+              onClick={() => setSheet("panel")}
+            >
+              <CutText>
+                {selected ? (selected.split("/").pop() ?? selected) : t("graph.tab.overview")}
+              </CutText>
+              <Icon name="chevron-up" size={16} className="shrink-0" />
+            </Button>
+          </div>
         </div>
       </ResizablePanels>
+      <Sheet
+        open={sheet === "filters"}
+        onOpenChange={(open) => setSheet(open ? "filters" : null)}
+        title={t("graph.filters")}
+        closeLabel={t("action.close")}
+      >
+        {filters}
+      </Sheet>
+      <Sheet
+        open={sheet === "panel"}
+        onOpenChange={(open) => setSheet(open ? "panel" : null)}
+        title={selected ? t("graph.tab.detail") : t("graph.tab.overview")}
+        closeLabel={t("action.close")}
+      >
+        {panel(() => setSheet(null))}
+      </Sheet>
     </div>
   );
 }

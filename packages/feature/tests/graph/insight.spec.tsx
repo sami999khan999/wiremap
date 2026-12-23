@@ -68,7 +68,22 @@ describe("InsightsOverview", () => {
     expect(screen.getAllByText("db.ts")[0]?.closest("a")?.getAttribute("href")).toBe("#db.ts");
     expect(screen.getByText("old.ts")).toBeDefined();
     expect(screen.getByText("migrate")).toBeDefined();
-    expect(screen.getByText("GET /users")).toBeDefined();
+    expect(screen.getByText("/users")).toBeDefined();
+  });
+
+  it("shows the first few of many, and the rest when asked", async () => {
+    const document = doc(["db.ts"], []);
+    const unusedFiles = Array.from({ length: 12 }, (_, index) => `old/file-${index}.ts`);
+    await render(
+      <InsightsOverview
+        document={{ ...document, insights: { ...document.insights, unusedFiles } }}
+        renderPath={link}
+      />,
+    );
+
+    expect(screen.queryByText("file-11.ts")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 4 more" }));
+    expect(screen.getByText("file-11.ts")).toBeDefined();
   });
 });
 
@@ -91,10 +106,14 @@ describe("ImpactExplorer", () => {
       />,
     );
 
-    expect(screen.getByText("2 files depend on db.ts")).toBeDefined();
-    expect(screen.getByText("1 files at distance 2")).toBeDefined();
+    expect(screen.getByText("2 files depend on this, directly or not")).toBeDefined();
+    expect(screen.getByRole("button", { name: /Import it/ }).textContent).toContain("1");
+    expect(screen.getByRole("button", { name: /2 steps away/ })).toBeDefined();
     expect(screen.getByText("/users")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("File"), { target: { value: "repo.ts" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Pick a file…" }));
+    fireEvent.change(await screen.findByRole("combobox"), { target: { value: "repo" } });
+    fireEvent.click(await screen.findByRole("link", { name: /repo\.ts/ }));
     expect(onPath).toHaveBeenCalledWith("repo.ts");
   });
 });

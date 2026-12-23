@@ -3,11 +3,11 @@ import {
   CommandDialog,
   type CommandGroup,
   type GraphDocument,
+  SearchTrigger,
   useHotkey,
   useMemo,
   useState,
 } from "../import.js";
-import { PLAIN_BUTTON } from "./role-tone.js";
 
 const LIMIT = 20;
 
@@ -16,14 +16,20 @@ const LIMIT = 20;
 export function GraphSearch({
   document,
   onSelect,
+  label,
+  hotkey = true,
 }: {
   readonly document: GraphDocument;
   readonly onSelect: (path: string) => void;
+  // What the field says, when finding something is not the reason for it.
+  readonly label?: string;
+  // Off where Ctrl K belongs to the app's own search.
+  readonly hotkey?: boolean;
 }) {
   const { t } = useMessages("graph");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  useHotkey("k", () => setOpen(true), { mod: true });
+  useHotkey("k", () => setOpen(true), { mod: true, enabled: hotkey });
 
   const groups = useMemo<CommandGroup[]>(() => {
     const needle = query.trim().toLowerCase();
@@ -78,13 +84,12 @@ export function GraphSearch({
 
   return (
     <>
-      <button
-        type="button"
+      <SearchTrigger
+        label={label ?? t("graph.search")}
+        {...(hotkey ? { shortcut: "Ctrl K" } : {})}
         onClick={() => setOpen(true)}
-        className={`${PLAIN_BUTTON} rounded-md border border-solid border-border !bg-surface px-3 py-1.5 text-left text-sm text-fg-muted hover:text-fg`}
-      >
-        {t("graph.search")} <kbd className="ml-2 text-xs">⌘K</kbd>
-      </button>
+        className="min-w-44 max-w-80 flex-1"
+      />
       <CommandDialog
         label={t("graph.search")}
         open={open}

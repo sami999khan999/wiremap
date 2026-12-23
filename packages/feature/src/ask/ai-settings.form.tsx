@@ -1,5 +1,5 @@
 import { PasswordField } from "../auth/index.js";
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AiSettingsDto,
@@ -10,6 +10,7 @@ import {
   Field,
   Input,
   Select,
+  SkeletonLines,
   useApiClient,
   useAppQuery,
   useEffect,
@@ -39,12 +40,12 @@ export function AiSettingsForm() {
     setModel(current.model);
   }, [current]);
 
-  if (!current) return null;
+  if (settings.isError) return <LoadFailed query={settings} />;
+  if (!current) return <SkeletonLines rows={4} label={t("state.loading")} />;
   const refusal = describe(update.error);
 
   return (
     <form
-      className="flex max-w-xl flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         update.mutate(
@@ -53,7 +54,7 @@ export function AiSettingsForm() {
         );
       }}
     >
-      <label className="flex items-center gap-2 text-sm">
+      <label className="min-h-8 pointer-coarse:min-h-11">
         <input
           type="checkbox"
           checked={enabled}
@@ -106,13 +107,14 @@ export function AiSettingsForm() {
         </Callout>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={update.isPending}>
+        <Button type="submit" pending={update.isPending}>
           {t("ai.save")}
         </Button>
         <Button
           type="button"
           variant="secondary"
-          disabled={!current.keyHint || test.isPending}
+          pending={test.isPending}
+          disabled={!current.keyHint}
           onClick={() => test.mutate({})}
         >
           {t("ai.test")}

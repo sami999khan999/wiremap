@@ -2,7 +2,10 @@ import { useCapabilities } from "../auth/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
+  CutText,
   type GraphViewDto,
+  Icon,
+  IconButton,
   Input,
   type LinkAttributes,
   Popover,
@@ -11,10 +14,10 @@ import {
   useApiClient,
   useAppQuery,
   useState,
+  useToasts,
   ViewMutations,
   ViewQueries,
 } from "../import.js";
-import { PLAIN_BUTTON } from "./role-tone.js";
 
 export interface ViewsMenuProps {
   readonly projectId: ProjectId;
@@ -34,37 +37,66 @@ export function ViewsMenu({ projectId, state, currentUserId, renderLink }: Views
   const views = useAppQuery(ViewQueries.list(client, projectId));
   const save = ViewMutations.useSave(client);
   const remove = ViewMutations.useRemove(client);
+  const { show } = useToasts();
   const [name, setName] = useState("");
   // Annotated: the procedure types cross two packages, and a break degrades to `any`.
   const rows: readonly GraphViewDto[] = views.data ?? [];
+  const keep = (name: string, state: string, done: () => void) =>
+    save.mutate(
+      { projectId, name, state },
+      {
+        onSuccess: done,
+        onError: () => show({ title: t("graph.view.failed"), tone: "danger" }),
+      },
+    );
+  // A view is only a name and a query string, so taking its removal back is saving it again.
+  const drop = (view: GraphViewDto) =>
+    remove.mutate(
+      { projectId, viewId: view.id },
+      {
+        onSuccess: () =>
+          show({
+            title: t("graph.view.removed", { name: view.name }),
+            action: {
+              label: t("action.undo"),
+              onAct: () => keep(view.name, view.state, () => undefined),
+            },
+          }),
+      },
+    );
   const canRemove = (view: GraphViewDto) =>
     view.createdBy === currentUserId || capabilities.can("project.settings.manage", projectId);
 
   return (
     <Popover
       label={t("graph.view.saved")}
-      trigger={t("graph.view.saved")}
+      trigger={
+        <>
+          <Icon name="layers" size={16} />
+          <span className="@3xl:inline hidden">{t("graph.view.saved")}</span>
+        </>
+      }
       variant="secondary"
       align="start"
     >
-      <div className="flex w-72 flex-col gap-3 p-3">
+      <div className="flex w-72 flex-col gap-3 p-2">
         {rows.length === 0 ? (
           <p className="m-0 text-sm text-fg-muted">{t("graph.view.none")}</p>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {rows.map((view) => (
-              <li key={view.id} className="flex items-center justify-between gap-2">
-                {renderLink(view.state, view.name, {
-                  className: "min-w-0 flex-1 truncate text-sm",
+              <li key={view.id} className="flex items-center gap-1">
+                {renderLink(view.state, <CutText>{view.name}</CutText>, {
+                  className:
+                    "min-w-0 flex-1 rounded-md px-2 py-1.5 text-fg text-sm no-underline hover:bg-muted pointer-coarse:py-3",
                 })}
                 {canRemove(view) ? (
-                  <button
-                    type="button"
-                    onClick={() => remove.mutate({ projectId, viewId: view.id })}
-                    className={`${PLAIN_BUTTON} text-xs text-fg-muted hover:text-fg`}
-                  >
-                    {t("graph.view.remove")}
-                  </button>
+                  <IconButton
+                    size="sm"
+                    icon="x"
+                    label={`${t("graph.view.remove")}: ${view.name}`}
+                    onClick={() => drop(view)}
+                  />
                 ) : null}
               </li>
             ))}
@@ -75,7 +107,10 @@ export function ViewsMenu({ projectId, state, currentUserId, renderLink }: Views
           onSubmit={(event) => {
             event.preventDefault();
             if (name.trim() === "") return;
-            save.mutate({ projectId, name: name.trim(), state }, { onSuccess: () => setName("") });
+            keep(name.trim(), state, () => {
+              setName("");
+              show({ title: t("graph.view.savedNotice", { name: name.trim() }), tone: "success" });
+            });
           }}
         >
           <Input
@@ -85,7 +120,12 @@ export function ViewsMenu({ projectId, state, currentUserId, renderLink }: Views
             maxLength={80}
             onChange={(event) => setName(event.target.value)}
           />
-          <Button type="submit" variant="secondary" disabled={save.isPending || name.trim() === ""}>
+          <Button
+            type="submit"
+            variant="secondary"
+            pending={save.isPending}
+            disabled={name.trim() === ""}
+          >
             {t("graph.view.save")}
           </Button>
         </form>
