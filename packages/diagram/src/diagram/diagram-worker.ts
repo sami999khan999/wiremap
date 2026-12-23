@@ -28,7 +28,7 @@ export interface DiagramWorkerScope {
 }
 
 // The worker's half: it arranges the cards and paints pieces of the diagram, so neither ever
-// holds up a frame of the page. An app's worker file is one line, `DiagramWorker.serve(self)`.
+// holds up a frame of the page. An app's worker file only calls `DiagramWorker.serve(self)`.
 export class DiagramWorker {
   private readonly painter = new DiagramPainter();
   private readonly canvas = new OffscreenCanvas(1, 1);
@@ -48,9 +48,15 @@ export class DiagramWorker {
 
   private constructor(private readonly scope: DiagramWorkerScope) {}
 
-  public static serve(scope: DiagramWorkerScope): void {
+  // `fonts` settles when the page's fonts are in this worker too, which has a set of its own.
+  // Nothing is painted before that, or a name would be measured in one font and drawn in another.
+  public static serve(
+    scope: DiagramWorkerScope,
+    fonts: Promise<unknown> = Promise.resolve(),
+  ): void {
     const worker = new DiagramWorker(scope);
-    scope.onmessage = (event) => worker.take(event.data);
+    const ready = fonts.catch(() => undefined);
+    scope.onmessage = (event) => void ready.then(() => worker.take(event.data));
   }
 
   private take(request: DiagramRequest): void {
