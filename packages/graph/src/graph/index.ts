@@ -1,3 +1,4 @@
+export { type CutFolder, FolderCut, type FolderCutOptions } from "./folder-cut.js";
 export { type EdgeRef, type GraphChanges, GraphDiff } from "./graph-diff.js";
 export {
   type Dependency,

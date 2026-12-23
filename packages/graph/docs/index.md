@@ -16,10 +16,10 @@ and runs in three places:
 | **Package** | `@loadbearing/graph` (private) |
 | **Depends on** | `@loadbearing/contracts`, **for types only**. There is nothing at runtime |
 | **Environment** | isomorphic. It carries the server-only ban, like `content` |
-| **Exports** | `GraphIndex`, `GraphDiff` |
+| **Exports** | `GraphIndex`, `GraphDiff`, `FolderCut` |
 
 **Why a package and not a folder in `feature`:** the server needs the same answers. A diff that
 the compare page and the findings job each computed their own way would disagree on what counts
 as a new cycle.
 
-See [GraphIndex](reference/graph-index.md).
+See [GraphIndex](reference/graph-index.md) and [FolderCut](reference/folder-cut.md).

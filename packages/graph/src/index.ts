@@ -1,6 +1,9 @@
 export {
+  type CutFolder,
   type Dependency,
   type EdgeRef,
+  FolderCut,
+  type FolderCutOptions,
   type FolderEdge,
   type FolderNode,
   type GraphChanges,
