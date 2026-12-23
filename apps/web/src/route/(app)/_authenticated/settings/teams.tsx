@@ -1,5 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { type ClientNamespace, TeamList, TeamMembersPanel, useMessages, z } from "~/import.js";
+import {
+  type ClientNamespace,
+  Page,
+  PageHeader,
+  TeamList,
+  TeamMembersPanel,
+  useMessages,
+  z,
+} from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
 
 const MESSAGES = ["team", "member"] as const satisfies readonly ClientNamespace[];
@@ -23,13 +31,10 @@ function Teams() {
     void navigate({ search: teamId ? { team: teamId } : {} });
 
   return (
-    <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="m-0 text-2xl font-semibold">{t("team.title")}</h1>
-        <p className="m-0 mt-1 text-sm text-fg-muted">{t("team.intro")}</p>
-      </div>
+    <Page width="embedded">
+      <PageHeader title={t("team.title")} description={t("team.intro")} />
       <TeamList onOpen={open} />
       {team ? <TeamMembersPanel key={team} teamId={team} onClose={() => open(undefined)} /> : null}
-    </section>
+    </Page>
   );
 }

@@ -9,7 +9,9 @@ import {
   Callout,
   type CalloutTone,
   CodeList,
+  CutText,
   DataTable,
+  DayField,
   Dialog,
   EmptyState,
   Field,
@@ -26,7 +28,9 @@ import {
   ResizablePanels,
   RoleDot,
   type RoleTone,
+  Segmented,
   Select,
+  SkeletonLines,
   StatusBadge,
   Tabs,
   Textarea,
@@ -35,6 +39,8 @@ import {
   ThemeToggle,
   Tooltip,
   useState,
+  useToasts,
+  When,
 } from "~/import.js";
 
 // The one surface that renders every theme against every primitive, so an unreadable
@@ -174,6 +180,9 @@ function KitchenSink() {
   const [current, setCurrent] = useState(appearanceSnapshot);
   const { theme, mode, preference, font } = current;
   const [menuValue, setMenuValue] = useState("one");
+  const [range, setRange] = useState("week");
+  const [day, setDay] = useState("");
+  const { show } = useToasts();
   const [dialog, setDialog] = useState(false);
   const [alert, setAlert] = useState(false);
 
@@ -452,6 +461,44 @@ function KitchenSink() {
         >
           <div className="p-3 text-sm">Canvas</div>
         </ResizablePanels>
+      </Section>
+
+      <Section title="Feedback">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            onClick={() =>
+              show({
+                title: "View removed",
+                action: { label: "Undo", onAct: () => show({ title: "It is back" }) },
+              })
+            }
+          >
+            Remove, with a way back
+          </Button>
+          <Button pending>Saving</Button>
+          <Segmented
+            label="Range"
+            value={range}
+            onValueChange={setRange}
+            options={[
+              { value: "day", label: "Day" },
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+            ]}
+          />
+          <When date={new Date(Date.now() - 5 * 60_000)} className="text-fg-muted text-sm" />
+        </div>
+        <div className="mt-4 grid items-start gap-4 sm:grid-cols-3">
+          <DayField label="Ends" value={day} onValueChange={setDay} />
+          <CutText
+            full="packages/infrastructure/src/pg/primitive/index.ts"
+            className="py-2 text-sm"
+          >
+            packages/infrastructure/src/pg/primitive/index.ts
+          </CutText>
+          <SkeletonLines rows={2} label="Loading" />
+        </div>
       </Section>
 
       <Section title="Composites">

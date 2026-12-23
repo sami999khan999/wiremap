@@ -2,6 +2,7 @@ import {
   type ModePreference,
   ThemeRegistry,
   ThemeToggle,
+  useCallback,
   useMessages,
   useState,
 } from "~/import.js";
@@ -12,17 +13,28 @@ export interface ModeSwitcherProps {
   readonly snapshot: AppearanceSnapshot;
 }
 
+// Applies a colour mode and keeps it in the cookie.
+export function useModeChoice(appearance: AppearanceStore): (next: ModePreference) => void {
+  return useCallback(
+    (next) => {
+      const prefersDark =
+        typeof matchMedia === "function" && matchMedia("(prefers-color-scheme:dark)").matches;
+      appearance.choose(appearance.current.theme, next, prefersDark);
+    },
+    [appearance],
+  );
+}
+
 // The top bar's system, light and dark control. It lives here rather than in `feature`
 // because only this app owns the appearance cookie, as with `-locale.tsx`.
 export function ModeSwitcher({ appearance, snapshot }: ModeSwitcherProps) {
   const { t } = useMessages("nav");
   const [preference, setPreference] = useState<ModePreference>(snapshot.preference);
   const current = appearance.current;
+  const apply = useModeChoice(appearance);
 
   const choose = (next: ModePreference): void => {
-    const prefersDark =
-      typeof matchMedia === "function" && matchMedia("(prefers-color-scheme:dark)").matches;
-    appearance.choose(current.theme, next, prefersDark);
+    apply(next);
     setPreference(next);
   };
 

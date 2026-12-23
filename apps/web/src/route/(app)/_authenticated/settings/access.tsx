@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   type ClientNamespace,
+  Page,
+  PageHeader,
   ProjectAccessMatrix,
   ProjectQueries,
   useMessages,
@@ -24,12 +26,12 @@ export const Route = createFileRoute("/(app)/_authenticated/settings/access")({
 function Access() {
   const { t } = useMessages("project");
   return (
-    <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="m-0 text-2xl font-semibold">{t("project.accessOverview.title")}</h1>
-        <p className="m-0 mt-1 text-sm text-fg-muted">{t("project.accessOverview.intro")}</p>
-      </div>
+    <Page width="embedded">
+      <PageHeader
+        title={t("project.accessOverview.title")}
+        description={t("project.accessOverview.intro")}
+      />
       <ProjectAccessMatrix />
-    </section>
+    </Page>
   );
 }

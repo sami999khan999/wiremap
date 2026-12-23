@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type ClientNamespace, NotificationPreferenceForm, Page, useMessages } from "~/import.js";
+import {
+  type ClientNamespace,
+  NotificationPreferenceForm,
+  Page,
+  PageHeader,
+  useMessages,
+} from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
 
 const MESSAGES = ["notification"] as const satisfies readonly ClientNamespace[];
@@ -18,7 +24,7 @@ function NotificationSettings() {
 
   return (
     <Page width="embedded">
-      <h1>{t("notification.preference.title")}</h1>
+      <PageHeader title={t("notification.preference.title")} />
       <NotificationPreferenceForm />
     </Page>
   );

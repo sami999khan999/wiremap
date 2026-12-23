@@ -5,6 +5,7 @@ import {
   Callout,
   EmptyState,
   Icon,
+  Spinner,
   useErrorMessage,
   useMessages,
 } from "~/import.js";
@@ -20,9 +21,9 @@ export function ErrorBoundary({ error, reset }: { error: Error; reset: () => voi
   const failure = describe(error);
 
   return (
-    <main>
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-3 px-4 py-12">
       <EmptyState
-        icon="check"
+        icon="alert"
         title={failure?.message ?? t("state.error")}
         action={<Button onClick={reset}>{t("action.retry")}</Button>}
       />
@@ -60,16 +61,14 @@ export function NotFound() {
         <div className="flex flex-col gap-1.5">
           <span className="font-mono text-xs font-semibold tracking-wider text-primary">404</span>
           <h1 className="m-0 font-semibold text-fg text-lg">{t("error.notFound")}</h1>
-          <p className="m-0 max-w-[36ch] text-fg-muted text-sm">
-            This route does not exist or may have been moved in the graph.
-          </p>
+          <p className="m-0 max-w-[36ch] text-fg-muted text-sm">{t("notFound.description")}</p>
         </div>
         <div className="mt-2 flex items-center justify-center gap-3">
           <Button variant="secondary" onClick={() => window.history.back()}>
-            Go back
+            {t("notFound.back")}
           </Button>
           <Link to="/" className={buttonClassName("primary")}>
-            Return home
+            {t("notFound.home")}
           </Link>
         </div>
       </div>
@@ -78,13 +77,16 @@ export function NotFound() {
 }
 
 // What a subtree renders while its loaders run. On the layout rather than each leaf,
-// so a page that forgets one still says it is working.
+// so a page that forgets one still says it is working. Only after a moment, or it flickers.
 export function Pending() {
   const { t } = useMessages("common");
 
   return (
-    <main>
-      <EmptyState icon="check" title={t("state.loading")} />
+    <main className="ui-late flex min-h-[60dvh] flex-1 items-center justify-center gap-3 text-fg-muted text-sm">
+      <Spinner />
+      <p role="status" className="m-0">
+        {t("state.loading")}
+      </p>
     </main>
   );
 }

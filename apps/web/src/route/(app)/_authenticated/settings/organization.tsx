@@ -1,5 +1,11 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { type ClientNamespace, OrganizationSettingsPanel, useMessages } from "~/import.js";
+import {
+  type ClientNamespace,
+  OrganizationSettingsPanel,
+  Page,
+  PageHeader,
+  useMessages,
+} from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
 import { refreshSession } from "~/route/-session.js";
 
@@ -30,12 +36,12 @@ function OrganizationSettings() {
     });
 
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="m-0 text-2xl font-semibold">{t("organization.settings.title")}</h1>
+    <Page width="embedded">
+      <PageHeader title={t("organization.settings.title")} />
       <OrganizationSettingsPanel
         onChanged={refresh("/settings/organization")}
         onDeleted={refresh("/")}
       />
-    </section>
+    </Page>
   );
 }

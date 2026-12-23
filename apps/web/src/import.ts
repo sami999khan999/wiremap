@@ -66,6 +66,7 @@ export {
   CreateApiKeyForm,
   CreateOrganizationForm,
   CreateRoleForm,
+  DayField,
   DeleteTenantPanel,
   DocEditorForm,
   DocGrantPanel,
@@ -99,6 +100,7 @@ export {
   MemberDomainPanel,
   MemberList,
   MessageProvider,
+  type ModuleLink,
   ModuleNav,
   ModuleSwitchPanel,
   NoteList,
@@ -119,6 +121,7 @@ export {
   ProjectList,
   ProjectSettings,
   type ProjectSettingsTab,
+  RecentActivityList,
   ReplicaSwitchPanel,
   ResetPasswordForm,
   RoleList,
@@ -141,6 +144,7 @@ export {
   useErrorMessage,
   useIsPlatformOrganization,
   useMessages,
+  useModuleLinks,
   useSession,
   VerifyEmailNotice,
   ViewsMenu,
@@ -199,6 +203,10 @@ export {
   Card,
   CardGrid,
   CodeList,
+  CommandDialog,
+  type CommandGroup,
+  type CommandItem,
+  CutText,
   cn,
   DataTable,
   Dialog,
@@ -206,7 +214,9 @@ export {
   Field,
   type FontKey,
   FontRegistry,
+  HintLayer,
   Icon,
+  IconButton,
   type IconName,
   Input,
   type LinkAttributes,
@@ -215,6 +225,7 @@ export {
   type ModePreference,
   ModeRegistry,
   Page,
+  PageHeader,
   PageScrollbar,
   Popover,
   Prose,
@@ -223,8 +234,13 @@ export {
   RoleDot,
   type RoleTone,
   readerClassName,
+  SearchTrigger,
+  Segmented,
   Select,
   Sidebar,
+  Skeleton,
+  SkeletonLines,
+  Spinner,
   StatusBadge,
   Tabs,
   Textarea,
@@ -232,7 +248,13 @@ export {
   ThemeRegistry,
   ThemeScope,
   ThemeToggle,
+  ToastProvider,
   Tooltip,
+  useHotkey,
+  useMarker,
+  useToasts,
+  useWaiting,
+  When,
 } from "@loadbearing/ui";
 
 // ── @tanstack/react-query ────────────────────────────────────────────────────
@@ -255,7 +277,16 @@ export { createRouter } from "@tanstack/react-router";
 export { createIsomorphicFn } from "@tanstack/react-start";
 
 // ── react ────────────────────────────────────────────────────────────────────
-export { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
+export {
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 // ── zod ──────────────────────────────────────────────────────────────────────
 // Search-parameter schemas only: a route validates what a browser put in its own URL

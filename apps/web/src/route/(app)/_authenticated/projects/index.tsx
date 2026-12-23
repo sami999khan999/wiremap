@@ -1,5 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { type ClientNamespace, Page, ProjectList, ProjectQueries, useMessages } from "~/import.js";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  buttonClassName,
+  Can,
+  type ClientNamespace,
+  Icon,
+  Page,
+  PageHeader,
+  ProjectList,
+  ProjectQueries,
+  useCapabilities,
+  useMessages,
+} from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
 import { ProjectLink } from "~/route/-project-link.js";
 
@@ -20,12 +31,21 @@ export const Route = createFileRoute("/(app)/_authenticated/projects/")({
 
 function Projects() {
   const { t } = useMessages("project");
+  const capabilities = useCapabilities();
   return (
     <Page>
-      <div>
-        <h1 className="m-0 text-2xl font-semibold">{t("project.title")}</h1>
-        <p className="m-0 mt-1 text-sm text-fg-muted">{t("project.intro")}</p>
-      </div>
+      <PageHeader
+        title={t("project.title")}
+        description={t("project.intro")}
+        actions={
+          <Can permission="project.create" capabilities={capabilities}>
+            <Link to="/projects/new" className={buttonClassName("primary", "no-underline")}>
+              <Icon name="plus" size={16} />
+              {t("project.new")}
+            </Link>
+          </Can>
+        }
+      />
       <ProjectList renderLink={ProjectLink.render} newHref="/projects/new" />
     </Page>
   );

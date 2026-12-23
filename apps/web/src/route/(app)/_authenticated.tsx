@@ -17,6 +17,8 @@ import {
   CapabilitySet,
   type ClientNamespace,
   Icon,
+  IconButton,
+  type ModuleLink,
   ModuleNav,
   NotificationBell,
   NotificationQueries,
@@ -25,16 +27,22 @@ import {
   type ReactNode,
   RealtimeProvider,
   ROUTES,
+  SearchTrigger,
   SessionMutations,
   useApiClient,
   useCapabilities,
+  useHotkey,
   useMemo,
   useMessages,
+  useModuleLinks,
   useSession,
+  useState,
 } from "~/import.js";
-import { ModeSwitcher } from "~/route/-appearance.js";
+import { ModeSwitcher, useModeChoice } from "~/route/-appearance.js";
 import { Pending } from "~/route/-boundary.js";
+import { GoTo } from "~/route/-go-to.js";
 import { RouteGuard } from "~/route/-guard.js";
+import { HrefLink } from "~/route/-href-link.js";
 import { LocaleSwitcher } from "~/route/-locale.js";
 import { refreshSession } from "~/route/-session.js";
 import type { AppearanceSnapshot, AppearanceStore } from "~/store/appearance.store.js";
@@ -58,16 +66,14 @@ const ORGANIZATION_MODULES = [
 const PLATFORM_MODULES = ["platform"] as const;
 
 const LINK =
-  "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-muted hover:text-fg [&_svg]:shrink-0";
+  "flex h-9 items-center gap-3 pointer-coarse:h-11 rounded-md px-3 text-sm font-medium text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-muted hover:text-fg [&_svg]:size-4.5 [&_svg]:shrink-0";
 const ACTIVE = "bg-muted text-fg [&_svg]:text-primary";
 
 function Group({ label, children }: { readonly label?: string; readonly children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       {label ? (
-        <p className="m-0 px-3 pt-5 pb-1.5 font-semibold text-[11px] text-fg-muted uppercase tracking-wider">
-          {label}
-        </p>
+        <p className="m-0 px-3 pt-5 pb-1.5 font-semibold text-fg-muted text-xs">{label}</p>
       ) : null}
       {children}
     </div>
@@ -215,10 +221,10 @@ function UnifiedMenu({
               className="rounded-full ring-1 ring-border shrink-0"
             />
             <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-              <span className="truncate text-xs font-semibold text-fg">
+              <span className="ui-cut text-sm font-semibold text-fg">
                 {user.name || user.email}
               </span>
-              <span className="truncate text-[10px] font-mono text-fg-muted">{user.email}</span>
+              <span className="ui-cut text-xs text-fg-muted">{user.email}</span>
             </div>
           </div>
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
@@ -236,11 +242,11 @@ function UnifiedMenu({
               className="rounded-full ring-1 ring-border shrink-0"
             />
             <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-              <span className="truncate text-xs font-semibold text-fg">
+              <span className="ui-cut text-sm font-semibold text-fg">
                 {user.name || user.email}
               </span>
-              <span className="truncate text-[10px] font-mono text-fg-muted">
-                {activeOrg?.name ?? "Personal"} · {activeOrg?.roleName ?? "Owner"}
+              <span className="ui-cut text-xs text-fg-muted">
+                {activeOrg ? `${activeOrg.name} · ${activeOrg.roleName}` : user.email}
               </span>
             </span>
             <Icon name="chevron-up-down" size={14} className="shrink-0 text-fg-muted" />
@@ -261,6 +267,9 @@ function AuthenticatedLayout() {
   const navigate = useNavigate();
   const router = useRouter();
   const { session, queryClient, appearance, appearanceSnapshot } = Route.useRouteContext();
+  const chooseMode = useModeChoice(appearance);
+  const [going, setGoing] = useState(false);
+  const modulePages = useModuleLinks(nav, capabilities);
 
   const api = useApiClient();
   const auth = useMemo(() => new AuthClient({ baseUrl: Endpoint.auth }), []);
@@ -279,7 +288,29 @@ function AuthenticatedLayout() {
 
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const inProject = pathname.startsWith("/p/");
+  // On the map Ctrl K looks through the code, which is what is wanted there.
+  const onMap = /^\/p\/[^/]+\/?$/.test(pathname);
+  useHotkey("k", () => setGoing(true), { mod: true, enabled: !onMap });
   const canReadInbox = capabilities.can("notification.inbox.read");
+
+  const pages = useMemo<readonly ModuleLink[]>(
+    () => [
+      { route: ROUTES.shell.dashboard, label: t("nav.dashboard"), icon: "layers" },
+      ...modulePages,
+      { route: "/settings/account", label: t("nav.account"), icon: "user" },
+      { route: "/settings/security", label: t("nav.security"), icon: "shield" },
+      ...(canReadInbox
+        ? [
+            {
+              route: "/settings/notifications",
+              label: t("nav.notificationSettings"),
+              icon: "bell" as const,
+            },
+          ]
+        : []),
+    ],
+    [modulePages, canReadInbox, t],
+  );
 
   const brand = (
     <Link
@@ -300,7 +331,7 @@ function AuthenticatedLayout() {
       activeOptions={{ exact }}
     >
       {icon}
-      <span className="truncate">{label}</span>
+      <span className="ui-cut">{label}</span>
     </Link>
   );
 
@@ -335,10 +366,17 @@ function AuthenticatedLayout() {
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-border border-b px-4">
         {brand}
         <Can permission="notification.inbox.read" capabilities={capabilities}>
-          <NotificationBell href={ROUTES.notification.inbox} />
+          <NotificationBell href={ROUTES.notification.inbox} renderLink={HrefLink.render} />
         </Can>
       </div>
-      <nav aria-label={t("nav.sidebar")} className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+      <div className="px-3 pt-3">
+        <SearchTrigger
+          label={t("nav.goTo.short")}
+          shortcut="Ctrl K"
+          onClick={() => setGoing(true)}
+        />
+      </div>
+      <nav aria-label={t("nav.sidebar")} className="ui-scroll-y min-h-0 flex-1 px-3 py-3">
         <Group>
           {link(ROUTES.shell.dashboard, t("nav.dashboard"), <Icon name="layers" size={16} />, true)}
           {modules(WORKSPACE_MODULES)}
@@ -357,7 +395,7 @@ function AuthenticatedLayout() {
         <Group label={t("nav.settingsOrganization")}>{modules(ORGANIZATION_MODULES)}</Group>
         <Group>{modules(PLATFORM_MODULES)}</Group>
       </nav>
-      <div className="flex shrink-0 flex-col border-border border-t p-3 bg-surface/30">
+      <div className="flex shrink-0 flex-col border-border border-t p-3">
         {renderUnifiedMenu("sidebar")}
       </div>
     </>
@@ -376,6 +414,7 @@ function AuthenticatedLayout() {
       <a className="ui-skip-link" href="#main">
         {t("nav.skip")}
       </a>
+      <GoTo open={going} onOpenChange={setGoing} pages={pages} onMode={chooseMode} />
       {inProject ? (
         <div className="flex min-h-dvh flex-col">
           <header className="ui-top-bar sticky top-0 z-10 flex h-12 shrink-0 items-center gap-3 border-border border-b bg-surface px-4">
@@ -389,8 +428,22 @@ function AuthenticatedLayout() {
             <span aria-hidden="true" className="h-5 w-px bg-border" />
             {brand}
             <div className="ml-auto flex items-center gap-2">
+              <SearchTrigger
+                label={t("nav.goTo.short")}
+                {...(onMap ? {} : { shortcut: "Ctrl K" })}
+                onClick={() => setGoing(true)}
+                className="hidden h-8 w-48 md:flex"
+              />
+              <IconButton
+                size="sm"
+                side="bottom"
+                icon="search"
+                label={t("nav.goTo.short")}
+                onClick={() => setGoing(true)}
+                className="md:hidden"
+              />
               <Can permission="notification.inbox.read" capabilities={capabilities}>
-                <NotificationBell href={ROUTES.notification.inbox} />
+                <NotificationBell href={ROUTES.notification.inbox} renderLink={HrefLink.render} />
               </Can>
               {renderUnifiedMenu("bar")}
             </div>

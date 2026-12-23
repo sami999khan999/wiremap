@@ -6,6 +6,7 @@ import {
   type ClientNamespace,
   CreateApiKeyForm,
   Page,
+  PageHeader,
   useCapabilities,
   useMessages,
 } from "~/import.js";
@@ -38,8 +39,7 @@ function ApiKeys() {
 
   return (
     <Page width="embedded">
-      <h1>{t("apikey.title")}</h1>
-      <p>{t("apikey.subtitle")}</p>
+      <PageHeader title={t("apikey.title")} description={t("apikey.subtitle")} />
       <ApiKeyList />
       {
         // Issuing is a different key from reading, so the form is gated separately: a

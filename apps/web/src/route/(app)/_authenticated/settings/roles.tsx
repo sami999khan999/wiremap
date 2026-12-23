@@ -5,6 +5,7 @@ import {
   CreateRoleForm,
   EffectivePermissionsInspector,
   Page,
+  PageHeader,
   RoleList,
   RoleMatrix,
   RoleQueries,
@@ -43,7 +44,7 @@ function Roles() {
 
   return (
     <Page width="embedded">
-      <h1>{t("role.title")}</h1>
+      <PageHeader title={t("role.title")} />
       {
         // Names and lifecycle first: the matrix below is twenty rows tall, and a create
         // form under it is a form nobody finds.
@@ -61,7 +62,10 @@ function Roles() {
         // Client state: answered from the bundled catalog and the session's own
         // `CapabilitySet`. No query, no round trip.
       }
-      <EffectivePermissionsInspector />
+      <section>
+        <h2>{t("role.effective")}</h2>
+        <EffectivePermissionsInspector />
+      </section>
     </Page>
   );
 }

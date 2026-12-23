@@ -4,12 +4,15 @@ import {
   ContentSource,
   type CSSProperties,
   FontRegistry,
+  HintLayer,
   MessageProvider,
   PageScrollbar,
   QueryClientProvider,
   type ReactNode,
   SessionProvider,
   ThemeRegistry,
+  ToastProvider,
+  useMessages,
 } from "~/import.js";
 import { fetchAppearance } from "~/server/appearance.fn.js";
 import { fetchSession } from "~/server/session.fn.js";
@@ -61,6 +64,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   errorComponent: ErrorBoundary,
   notFoundComponent: NotFound,
 });
+
+// The stack of short notices, with its names from the message files.
+function Notices({ children }: { readonly children: ReactNode }) {
+  const { t } = useMessages("common");
+  return (
+    <ToastProvider label={t("notice.label")} closeLabel={t("action.close")}>
+      {children}
+    </ToastProvider>
+  );
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
   const {
@@ -114,7 +127,8 @@ function RootDocument({ children }: { children: ReactNode }) {
                   isPlatformOrganization={isPlatformOrganization}
                   flags={flags}
                 >
-                  {children}
+                  <Notices>{children}</Notices>
+                  <HintLayer />
                 </SessionProvider>
               </MessageProvider>
             </ApiClientProvider>

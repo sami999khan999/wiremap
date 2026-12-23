@@ -8,12 +8,13 @@ import {
   ChangePasswordForm,
   type ClientNamespace,
   Page,
+  PageHeader,
   ProfileForm,
   useMemo,
   useMessages,
 } from "~/import.js";
 
-const MESSAGES = ["account"] as const satisfies readonly ClientNamespace[];
+const MESSAGES = ["account", "auth"] as const satisfies readonly ClientNamespace[];
 
 // Session-gated only, like `/settings/security` and for the same reason.
 export const Route = createFileRoute("/(app)/_authenticated/settings/account")({
@@ -38,7 +39,7 @@ function AccountPage() {
 
   return (
     <Page width="embedded">
-      <h1>{nav("nav.account")}</h1>
+      <PageHeader title={nav("nav.account")} />
 
       <section>
         <h2>{t("account.profile")}</h2>

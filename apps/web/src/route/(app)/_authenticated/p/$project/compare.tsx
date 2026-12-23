@@ -1,11 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  type ClientNamespace,
+  buttonClassName,
   CompareView,
   EmptyState,
+  Icon,
   Page,
   type ProjectDto,
-  ProjectQueries,
   type ScanDto,
   ScanQueries,
   Select,
@@ -14,10 +14,8 @@ import {
   useMessages,
   z,
 } from "~/import.js";
-import { pathLink, useProjectGraph } from "~/route/-project-graph.js";
-import { ProjectTabs } from "~/route/-project-tabs.js";
-
-const MESSAGES = ["project", "scan", "graph"] as const satisfies readonly ClientNamespace[];
+import { useProject } from "~/route/-project-context.js";
+import { GraphGate, GraphSkeleton, pathLink, useProjectGraph } from "~/route/-project-graph.js";
 
 const Search = z.object({
   a: z.uuid().optional().catch(undefined),
@@ -26,8 +24,6 @@ const Search = z.object({
 
 export const Route = createFileRoute("/(app)/_authenticated/p/$project/compare")({
   validateSearch: Search,
-  staticData: { messages: MESSAGES },
-  loader: ({ context }) => context.messages.ensure(MESSAGES),
   component: ProjectCompare,
 });
 
@@ -51,17 +47,36 @@ function Compare({ project }: { readonly project: ProjectDto }) {
     label: `${scan.branch ?? scanCopy.t(`scan.trigger.${scan.trigger}`)} · ${scan.commitSha?.slice(0, 7) ?? scan.queuedAt.toISOString().slice(0, 16).replace("T", " ")}`,
   }));
 
-  if (succeeded.length < 2) return <EmptyState icon="graph" title={t("compare.pick")} />;
+  if (scans.isPending) return <GraphSkeleton />;
+  if (succeeded.length < 2) {
+    return (
+      <EmptyState
+        icon="branch"
+        title={t("compare.pick")}
+        description={t("compare.pick.description")}
+        action={
+          <Link
+            to="/p/$project/scans"
+            params={{ project: project.slug }}
+            className={buttonClassName("secondary", "no-underline")}
+          >
+            {t("graph.seeScans")}
+          </Link>
+        }
+      />
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <p className="m-0 text-sm text-fg-muted">{t("compare.intro")}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
         <Select
           label={t("compare.before")}
           value={before}
           onValueChange={(value) => void navigate({ search: { ...search, a: value } })}
           options={options}
         />
+        <Icon name="chevron-right" size={16} className="mb-3 hidden text-fg-muted sm:block" />
         <Select
           label={t("compare.after")}
           value={after}
@@ -69,35 +84,34 @@ function Compare({ project }: { readonly project: ProjectDto }) {
           options={options}
         />
       </div>
-      {left.graph && right.graph ? (
-        <CompareView before={left.graph} after={right.graph} renderPath={pathLink(project.slug)} />
-      ) : (
-        <p className="m-0 text-sm text-fg-muted">{t("graph.loading")}</p>
-      )}
+      <GraphGate
+        slug={project.slug}
+        pending={left.pending || right.pending}
+        missing={left.missing || right.missing}
+        failed={left.failed || right.failed}
+        unsupported={left.unsupported || right.unsupported}
+        retry={() => {
+          left.retry();
+          right.retry();
+        }}
+      >
+        {left.graph && right.graph ? (
+          <CompareView
+            before={left.graph}
+            after={right.graph}
+            renderPath={pathLink(project.slug)}
+          />
+        ) : null}
+      </GraphGate>
     </div>
   );
 }
 
 function ProjectCompare() {
-  const { t } = useMessages("project");
-  const { project: slug } = Route.useParams();
-  const client = useApiClient();
-  const project = useAppQuery({ ...ProjectQueries.detail(client, slug), retry: false });
-  // Annotated: the procedure types cross two packages, and a break degrades to `any`.
-  const data: ProjectDto | undefined = project.data;
-  if (project.isPending) return null;
-  if (!data) {
-    return (
-      <Page>
-        <EmptyState icon="folder" title={t("project.notFound")} />
-      </Page>
-    );
-  }
+  const project = useProject();
   return (
     <Page>
-      <h1 className="m-0 text-2xl font-semibold">{data.name}</h1>
-      <ProjectTabs slug={slug} projectId={data.id} />
-      <Compare project={data} />
+      <Compare project={project} />
     </Page>
   );
 }

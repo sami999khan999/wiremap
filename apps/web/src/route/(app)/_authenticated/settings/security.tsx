@@ -6,6 +6,7 @@ import {
   type ClientNamespace,
   LinkedAccountList,
   Page,
+  PageHeader,
   TwoFactorPanel,
   TwoFactorSetup,
   useMemo,
@@ -40,7 +41,7 @@ function SecurityPage() {
 
   return (
     <Page width="embedded">
-      <h1>{nav("nav.security")}</h1>
+      <PageHeader title={nav("nav.security")} />
 
       <section>
         <h2>{t("account.twoFactorTitle")}</h2>

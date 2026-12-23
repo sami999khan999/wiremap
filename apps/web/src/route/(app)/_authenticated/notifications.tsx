@@ -4,9 +4,11 @@ import {
   NotificationList,
   NotificationQueries,
   Page,
+  PageHeader,
   useMessages,
 } from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
+import { HrefLink } from "~/route/-href-link.js";
 
 const MESSAGES = ["notification"] as const satisfies readonly ClientNamespace[];
 
@@ -36,8 +38,8 @@ function Notifications() {
 
   return (
     <Page>
-      <h1>{t("notification.inbox.title")}</h1>
-      <NotificationList limit={PAGE.limit} />
+      <PageHeader title={t("notification.inbox.title")} />
+      <NotificationList limit={PAGE.limit} renderLink={HrefLink.render} />
     </Page>
   );
 }

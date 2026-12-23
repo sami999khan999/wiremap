@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type ClientNamespace, useMessages, WebhookPanel, WebhookQueries } from "~/import.js";
+import {
+  type ClientNamespace,
+  Page,
+  PageHeader,
+  useMessages,
+  WebhookPanel,
+  WebhookQueries,
+} from "~/import.js";
 import { RouteGuard } from "~/route/-guard.js";
 
 const MESSAGES = ["webhook"] as const satisfies readonly ClientNamespace[];
@@ -19,12 +26,9 @@ export const Route = createFileRoute("/(app)/_authenticated/settings/webhooks")(
 function Webhooks() {
   const { t } = useMessages("webhook");
   return (
-    <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="m-0 text-2xl font-semibold">{t("webhook.title")}</h1>
-        <p className="m-0 mt-1 max-w-2xl text-sm text-fg-muted">{t("webhook.intro")}</p>
-      </div>
+    <Page width="embedded">
+      <PageHeader title={t("webhook.title")} description={t("webhook.intro")} />
       <WebhookPanel />
-    </section>
+    </Page>
   );
 }

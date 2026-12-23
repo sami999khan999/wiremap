@@ -1,46 +1,45 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  buttonClassName,
   Can,
   CapabilitySet,
   type ClientNamespace,
-  MemberCount,
-  MemberQueries,
-  ModuleNav,
+  Icon,
   Page,
+  PageHeader,
+  ProjectList,
+  ProjectQueries,
+  RecentActivityList,
   useCapabilities,
   useMessages,
   useSession,
 } from "~/import.js";
+import { ProjectLink } from "~/route/-project-link.js";
 
-const MESSAGES = ["nav"] as const satisfies readonly ClientNamespace[];
+const MESSAGES = ["nav", "project", "activity"] as const satisfies readonly ClientNamespace[];
 
-// The count's page: `limit: 1`, because only `total` is read.
-const MEMBER_PAGE = { limit: 1, offset: 0 } as const;
+const PAGE = { limit: 100, offset: 0 } as const;
 
-// Behind the session guard its layout already applies. A static page in lite: the big kit
-// makes each card a widget a person can hide, which comes back from docs/scale/widgets.md.
+// Behind the session guard its layout already applies: the projects a person can open, and
+// what happened lately.
 export const Route = createFileRoute("/(app)/_authenticated/dashboard")({
   staticData: { messages: MESSAGES },
   loader: async ({ context }) => {
-    // The same key the `<Can>` around the count asks below, so a member who cannot see it
+    // The same key the `<Can>` around the list asks below, so a member who cannot see it
     // issues no query rather than one the procedure refuses.
-    const counted = CapabilitySet.from(context.capabilities).can("member.read")
-      ? context.queryClient.ensureQueryData(MemberQueries.list(context.api, MEMBER_PAGE))
+    const listed = CapabilitySet.from(context.capabilities).can("member.read")
+      ? context.queryClient.ensureQueryData(ProjectQueries.list(context.api, PAGE))
       : Promise.resolve(null);
-    const [, nav] = await Promise.all([
-      context.messages.ensure(MESSAGES),
-      context.content.nav(),
-      counted,
-    ]);
-    return { nav };
+    await Promise.all([context.messages.ensure(MESSAGES), listed]);
   },
   component: Dashboard,
 });
 
 function Dashboard() {
   const { t } = useMessages("nav");
+  const { t: project } = useMessages("project");
+  const { t: activity } = useMessages("activity");
   const shell = useMessages("common");
-  const { nav } = Route.useLoaderData();
   const { user } = useSession();
   const capabilities = useCapabilities();
 
@@ -50,26 +49,34 @@ function Dashboard() {
 
   return (
     <Page>
-      <h1>{t("nav.home.title", { organization: active?.name ?? shell.t("state.empty") })}</h1>
-      {active ? <p>{t("nav.home.role", { role: active.roleName })}</p> : null}
-      <section>
-        <h2>{t("nav.sections")}</h2>
-        <ModuleNav
-          items={nav}
-          capabilities={capabilities}
-          className="ui-tiles"
-          renderLink={(route, label, icon) => (
-            <Link key={route} to={route} className="ui-tile">
-              {icon}
-              {label}
+      <PageHeader
+        title={t("nav.home.title", { organization: active?.name ?? shell.t("state.empty") })}
+        {...(active ? { description: t("nav.home.role", { role: active.roleName }) } : {})}
+        actions={
+          <Can permission="project.create" capabilities={capabilities}>
+            <Link to="/projects/new" className={buttonClassName()}>
+              <Icon name="plus" size={16} />
+              {project("project.new")}
             </Link>
-          )}
-        />
-      </section>
+          </Can>
+        }
+      />
+      {
+        // What a person comes here for: their projects. Every other page is one press away
+        // in the sidebar, so it is not listed a second time.
+      }
       <Can permission="member.read" capabilities={capabilities}>
+        <ProjectList renderLink={ProjectLink.render} newHref="/projects/new" />
+      </Can>
+      <Can permission="audit.log.read" capabilities={capabilities}>
         <section>
-          <h2>{t("nav.members")}</h2>
-          <MemberCount />
+          <div className="flex items-baseline justify-between gap-3">
+            <h2>{activity("activity.recent")}</h2>
+            <Link to="/settings/audit" className="font-medium text-sm">
+              {activity("activity.seeAll")}
+            </Link>
+          </div>
+          <RecentActivityList />
         </section>
       </Can>
     </Page>
