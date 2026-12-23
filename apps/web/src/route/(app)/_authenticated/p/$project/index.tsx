@@ -31,7 +31,7 @@ import {
   ViewsMenu,
   z,
 } from "~/import.js";
-import { elkLayout } from "~/route/-graph-layout.js";
+import { elkLayout, graphPainter } from "~/route/-graph-layout.js";
 import { ProjectTabs } from "~/route/-project-tabs.js";
 
 const MESSAGES = ["project", "scan", "graph", "ask"] as const satisfies readonly ClientNamespace[];
@@ -39,7 +39,7 @@ const MESSAGES = ["project", "scan", "graph", "ask"] as const satisfies readonly
 // Every piece of the explorer's state is in the URL, so any view is a link to send.
 const Search = z.object({
   scan: z.uuid().optional().catch(undefined),
-  depth: z.coerce.number().int().min(1).max(4).optional().catch(undefined),
+  depth: z.coerce.number().int().min(0).max(4).optional().catch(undefined),
   open: z.string().optional().catch(undefined),
   role: z.string().optional().catch(undefined),
   folder: z.string().optional().catch(undefined),
@@ -127,7 +127,9 @@ function Explorer({ project }: { readonly project: ProjectDto }) {
       onState={(change) =>
         void navigate({ search: toSearch({ ...state, ...change }, search.scan), replace: true })
       }
+      painter={graphPainter}
       layout={elkLayout}
+      storageKey={`wiremap.map.${project.id}`}
       comments={{
         marks,
         thread: (target) => (

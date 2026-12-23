@@ -178,7 +178,6 @@ catalog:
   glass-scroll: ^0.2.0
   # The graph explorer's canvas and its layout. `feature` renders; ELK runs in a web worker
   # the app supplies, so neither blocks the page on a large graph.
-  "@xyflow/react": ^12.12.0
   elkjs: ^0.12.0
 
   # ── router-scoped — apps/ only, never a package ──
