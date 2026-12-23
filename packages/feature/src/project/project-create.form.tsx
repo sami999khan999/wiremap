@@ -6,6 +6,7 @@ import {
   Button,
   buttonClassName,
   Callout,
+  CutText,
   DataTable,
   Field,
   GithubQueries,
@@ -135,9 +136,7 @@ export function ProjectCreateForm({ githubResult, onCreated }: ProjectCreateForm
                       checked={picked.has(repository.externalId)}
                       onChange={() => toggle(repository)}
                     />
-                    <span className="min-w-0 flex-1 truncate font-mono text-sm">
-                      {repository.fullName}
-                    </span>
+                    <CutText className="flex-1">{repository.fullName}</CutText>
                     {repository.private ? (
                       <span className="text-xs text-fg-muted">
                         {t("project.repositories.private")}
@@ -221,7 +220,11 @@ export function ProjectCreateForm({ githubResult, onCreated }: ProjectCreateForm
         </Callout>
       ) : null}
       <div>
-        <Button type="submit" disabled={create.isPending || name.trim() === "" || slug.length < 2}>
+        <Button
+          type="submit"
+          pending={create.isPending}
+          disabled={name.trim() === "" || slug.length < 2}
+        >
           {t("project.create")}
         </Button>
       </div>

@@ -1,29 +1,27 @@
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
-  Callout,
-  DataTable,
-  DateFormat,
   EmptyState,
+  IconButton,
+  type LinkAttributes,
   type NotificationDto,
   NotificationMutations,
   NotificationQueries,
-  StatusBadge,
-  type TableColumn,
+  type ReactNode,
+  Segmented,
+  SkeletonLines,
   useApiClient,
   useAppInfiniteQuery,
   useMemo,
   useState,
 } from "../import.js";
+import { NotificationItem } from "./notification-item.js";
 
 export interface NotificationListProps {
   readonly limit?: number;
-}
-
-// A row needs a stable `id` for `DataTable`; the notification's own id is that.
-interface NotificationRow extends NotificationDto {
-  readonly id: NotificationDto["id"];
+  // The router's link, since `feature` has none.
+  readonly renderLink: (href: string, content: ReactNode, attributes: LinkAttributes) => ReactNode;
 }
 
 // The keyset envelope, structurally. Restated rather than imported because the contract's
@@ -33,11 +31,8 @@ interface NotificationPage {
   readonly nextCursor: string | null;
 }
 
-export function NotificationList({ limit = 25 }: NotificationListProps) {
+export function NotificationList({ limit = 25, renderLink }: NotificationListProps) {
   const { t } = useMessages("notification");
-  // Renders the code the server sent rather than one generic sentence: a 403 and a
-  // 409 are different things to be told.
-  const describe = useErrorMessage();
   const client = useApiClient();
   const [unreadOnly, setUnreadOnly] = useState(false);
 
@@ -46,93 +41,95 @@ export function NotificationList({ limit = 25 }: NotificationListProps) {
   const markRead = NotificationMutations.useMarkRead(client, params);
   const markAllRead = NotificationMutations.useMarkAllRead(client);
 
-  const rows = useMemo<readonly NotificationRow[]>(() => {
+  const rows = useMemo<readonly NotificationDto[]>(() => {
     // Annotated rather than inferred: the client's procedure types are reconstructed
     // through three packages, and a break anywhere degrades to `any` silently.
     const pages: readonly NotificationPage[] = inbox.data?.pages ?? [];
-    return pages.flatMap((page) => page.items.map((item) => ({ ...item, id: item.id })));
+    return pages.flatMap((page) => page.items);
   }, [inbox.data]);
 
-  const columns = useMemo<readonly TableColumn<NotificationRow>[]>(
-    () => [
-      {
-        key: "kind",
-        header: t("notification.inbox.title"),
-        cell: (row: NotificationRow) => (
-          <span>
-            <strong>{t(`notification.kind.${row.kind}.title` as never)}</strong>
-            <br />
-            {t(`notification.kind.${row.kind}.body` as never)}
-          </span>
-        ),
-      },
-      {
-        key: "createdAt",
-        header: "",
-        cell: (row: NotificationRow) => DateFormat.day(row.createdAt),
-      },
-      {
-        key: "readAt",
-        header: "",
-        cell: (row: NotificationRow) =>
-          row.readAt ? null : (
-            <Button
-              variant="ghost"
-              onClick={() => markRead.mutate({ id: row.id, createdAt: row.createdAt })}
-            >
-              <StatusBadge tone="accent">{t("notification.inbox.markRead")}</StatusBadge>
-            </Button>
-          ),
-      },
-    ],
-    [t, markRead],
-  );
-
-  // The controls sit above every state, never inside one. Two ways this trapped a
-  // reader: the empty state replaced the whole tree, and so did the pending skeleton —
-  // ──
-  // and toggling the filter re-enters pending, so the button removed itself on click.
   const body = () => {
-    if (inbox.isPending) return <DataTable.Skeleton columns={3} rows={5} />;
-    if (inbox.isError) {
-      return (
-        <Callout tone="danger">
-          {describe(inbox.error)?.message ?? t("notification.inbox.error")}
-        </Callout>
-      );
-    }
-
+    if (inbox.isPending) return <SkeletonLines rows={5} label={t("state.loading")} />;
+    if (inbox.isError) return <LoadFailed query={inbox} />;
     if (rows.length === 0) {
       return (
         <EmptyState
+          icon={unreadOnly ? "check" : "bell"}
           title={t(unreadOnly ? "notification.inbox.emptyUnread" : "notification.inbox.empty")}
         />
       );
     }
-
-    return <DataTable columns={columns} rows={rows} />;
+    return (
+      <section>
+        <ul className="-my-3 list-none p-0">
+          {rows.map((item) => {
+            const read = () => markRead.mutate({ id: item.id, createdAt: item.createdAt });
+            return (
+              <NotificationItem
+                key={item.id}
+                item={item}
+                renderLink={renderLink}
+                onOpen={item.readAt ? undefined : read}
+                action={
+                  item.readAt ? null : (
+                    <IconButton
+                      size="sm"
+                      icon="check"
+                      label={t("notification.inbox.markRead")}
+                      onClick={read}
+                    />
+                  )
+                }
+              />
+            );
+          })}
+        </ul>
+      </section>
+    );
   };
 
   return (
-    <div>
-      <Button variant="ghost" onClick={() => setUnreadOnly(!unreadOnly)}>
-        {t("notification.inbox.unreadOnly")}
-      </Button>
-      <Button variant="ghost" onClick={() => markAllRead.mutate()}>
-        {t("notification.inbox.markAllRead")}
-      </Button>
-
+    <>
+      {
+        // Above every state, never inside one: the filter re-enters loading, so a toolbar
+        // that went with the list would take itself away on the click.
+      }
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Segmented
+          label={t("notification.inbox.title")}
+          value={unreadOnly ? "unread" : "all"}
+          onValueChange={(value) => setUnreadOnly(value === "unread")}
+          options={[
+            { value: "all", label: t("notification.inbox.all") },
+            { value: "unread", label: t("notification.inbox.unreadOnly") },
+          ]}
+        />
+        {rows.some((item) => item.readAt === null) ? (
+          <Button
+            variant="ghost"
+            pending={markAllRead.isPending}
+            onClick={() => markAllRead.mutate()}
+          >
+            {t("notification.inbox.markAllRead")}
+          </Button>
+        ) : null}
+      </div>
       {body()}
-
       {
         // Absent rather than disabled at the end: a permanently greyed button reads as
         // something broken rather than as a list that has finished.
         inbox.hasNextPage ? (
-          <Button variant="secondary" onClick={() => void inbox.fetchNextPage()}>
-            {t("notification.inbox.loadMore")}
-          </Button>
+          <div className="flex justify-center">
+            <Button
+              variant="secondary"
+              pending={inbox.isFetchingNextPage}
+              onClick={() => void inbox.fetchNextPage()}
+            >
+              {t("notification.inbox.loadMore")}
+            </Button>
+          </div>
         ) : null
       }
-    </div>
+    </>
   );
 }

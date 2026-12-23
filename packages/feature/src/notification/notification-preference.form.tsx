@@ -1,4 +1,4 @@
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed, useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Callout,
@@ -6,6 +6,7 @@ import {
   NotificationMutations,
   type NotificationPreferenceDto,
   NotificationQueries,
+  Segmented,
   useApiClient,
   useAppQuery,
 } from "../import.js";
@@ -22,9 +23,7 @@ export function NotificationPreferenceForm() {
   const update = NotificationMutations.useUpdatePreference(client);
 
   if (preferences.isPending) return <DataTable.Skeleton columns={2} rows={2} />;
-  if (preferences.isError) {
-    return <Callout tone="danger">{describe(preferences.error)?.message}</Callout>;
-  }
+  if (preferences.isError) return <LoadFailed query={preferences} />;
 
   // One panel per category, with its channels as rows inside it.
   const categories = new Map<string, NotificationPreferenceDto[]>();
@@ -47,21 +46,24 @@ export function NotificationPreferenceForm() {
                 <span aria-hidden="true" className="text-sm text-fg">
                   {channel}
                 </span>
-                <div className="ui-segmented">
-                  {MODES.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      // `aria-pressed` rather than a radio group: these save on click.
-                      aria-pressed={row.mode === mode}
-                      onClick={() =>
-                        update.mutate({ category: row.category, channel: row.channel, mode })
-                      }
-                    >
-                      {t(`notification.preference.mode.${mode}` as never)}
-                    </button>
-                  ))}
-                </div>
+                {
+                  // A press saves: nothing here waits for a button further down.
+                }
+                <Segmented
+                  label={channel}
+                  value={row.mode}
+                  onValueChange={(mode) =>
+                    update.mutate({
+                      category: row.category,
+                      channel: row.channel,
+                      mode: mode as (typeof MODES)[number],
+                    })
+                  }
+                  options={MODES.map((mode) => ({
+                    value: mode,
+                    label: t(`notification.preference.mode.${mode}` as never),
+                  }))}
+                />
               </fieldset>
             );
           })}

@@ -1,19 +1,22 @@
 import { useCapabilities } from "../auth/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
+  Button,
   buttonClassName,
   Can,
   Card,
   CardGrid,
-  DataTable,
   EmptyState,
   type LinkAttributes,
   type ProjectDto,
   ProjectQueries,
   type ReactNode,
+  Skeleton,
   StatusBadge,
   useApiClient,
   useAppQuery,
+  useLastCount,
+  useWaiting,
 } from "../import.js";
 
 export interface ProjectListProps {
@@ -37,7 +40,38 @@ export function ProjectList({ renderLink, newHref }: ProjectListProps) {
     </Can>
   );
 
-  if (projects.isPending) return <DataTable.Skeleton rows={3} columns={2} />;
+  const last = useLastCount("projects", projects.data?.items.length, 3);
+  const waiting = useWaiting(projects.isPending);
+  if (waiting) {
+    return (
+      <CardGrid className="ui-late my-0">
+        {Array.from({ length: Math.max(1, last) }, (_, card) => (
+          <div
+            key={card}
+            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5"
+          >
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="w-3/4" />
+            <Skeleton className="w-1/3" />
+          </div>
+        ))}
+      </CardGrid>
+    );
+  }
+  if (projects.isError) {
+    return (
+      <EmptyState
+        icon="alert"
+        title={t("project.listFailed")}
+        description={t("project.failed.description")}
+        action={
+          <Button variant="secondary" onClick={() => void projects.refetch()}>
+            {t("action.retry")}
+          </Button>
+        }
+      />
+    );
+  }
   // Annotated, as `MemberList` does: the procedure types cross two packages, and a break
   // anywhere degrades to `any` silently.
   const items: readonly ProjectDto[] = projects.data?.items ?? [];
@@ -54,8 +88,7 @@ export function ProjectList({ renderLink, newHref }: ProjectListProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">{create}</div>
-      <CardGrid>
+      <CardGrid className="my-0">
         {items.map((project) => (
           <Card
             key={project.id}
@@ -66,7 +99,16 @@ export function ProjectList({ renderLink, newHref }: ProjectListProps) {
             renderLink={renderLink}
           >
             <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-              <span>{t("project.repositoryCount", { count: project.repositories.length })}</span>
+              <span>
+                {t(
+                  project.repositories.length === 0
+                    ? "project.repositoryCount.none"
+                    : project.repositories.length === 1
+                      ? "project.repositoryCount.one"
+                      : "project.repositoryCount",
+                  { count: project.repositories.length },
+                )}
+              </span>
               {project.visibility === "restricted" ? (
                 <StatusBadge tone="neutral">{t("project.visibility.restricted")}</StatusBadge>
               ) : null}

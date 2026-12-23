@@ -6,8 +6,8 @@ import {
   Button,
   Callout,
   Can,
+  CutText,
   DataTable,
-  DateFormat,
   EmptyState,
   type ProjectId,
   type ScanDto,
@@ -17,6 +17,8 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
+  useLastCount,
+  When,
 } from "../import.js";
 
 const TONE: Readonly<Record<ScanDto["state"], BadgeTone>> = {
@@ -29,10 +31,8 @@ const TONE: Readonly<Record<ScanDto["state"], BadgeTone>> = {
 
 const duration = (scan: ScanDto) => {
   if (!scan.startedAt || !scan.finishedAt) return "";
-  const seconds = Math.max(
-    0,
-    Math.round((scan.finishedAt.getTime() - scan.startedAt.getTime()) / 1000),
-  );
+  const seconds = Math.round((scan.finishedAt.getTime() - scan.startedAt.getTime()) / 1000);
+  if (seconds < 1) return "< 1s";
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 };
 
@@ -58,14 +58,27 @@ export function ScanHistory({ projectId }: { readonly projectId: ProjectId }) {
       ),
     },
     { key: "trigger", header: t("scan.trigger"), cell: (row) => t(`scan.trigger.${row.trigger}`) },
-    { key: "branch", header: t("scan.branch"), cell: (row) => row.branch ?? "" },
+    {
+      key: "branch",
+      header: t("scan.branch"),
+      cell: (row) => <CutText className="max-w-48">{row.branch ?? ""}</CutText>,
+    },
     {
       key: "commit",
       header: t("scan.commit"),
       cell: (row) => <span className="font-mono text-xs">{row.commitSha?.slice(0, 7) ?? ""}</span>,
     },
-    { key: "queued", header: t("scan.started"), cell: (row) => DateFormat.dateTime(row.queuedAt) },
-    { key: "duration", header: t("scan.duration"), cell: (row) => duration(row) },
+    {
+      key: "queued",
+      header: t("scan.started"),
+      cell: (row) => <When date={row.queuedAt} className="whitespace-nowrap" />,
+      sort: (row) => row.queuedAt.getTime(),
+    },
+    {
+      key: "duration",
+      header: t("scan.duration"),
+      cell: (row) => <span className="whitespace-nowrap tabular-nums">{duration(row)}</span>,
+    },
     {
       key: "result",
       header: t("scan.result"),
@@ -73,7 +86,12 @@ export function ScanHistory({ projectId }: { readonly projectId: ProjectId }) {
         row.error ? (
           <span className="text-sm text-danger">{row.error}</span>
         ) : row.counts ? (
-          t("scan.result.summary", { files: row.counts.files, routes: row.counts.routes })
+          <span className="whitespace-nowrap">
+            {t("scan.result.summary", {
+              files: row.counts.files.toLocaleString("en"),
+              routes: row.counts.routes.toLocaleString("en"),
+            })}
+          </span>
         ) : (
           ""
         ),
@@ -84,18 +102,24 @@ export function ScanHistory({ projectId }: { readonly projectId: ProjectId }) {
   // The two refusals a person can act on carry their own copy; anything else, the generic.
   const rule = refusal?.envelope.fields?.[0]?.rule;
 
+  const last = useLastCount(`scans.${projectId}`, scans.data ? rows.length : undefined, 3);
+  const start = (
+    <Can permission="project.scan.run" goalId={projectId} capabilities={capabilities}>
+      <Button
+        pending={busy || run.isPending}
+        onClick={() => run.mutate({ projectId, branch: null })}
+      >
+        {busy ? t("scan.running") : t("scan.run")}
+      </Button>
+    </Can>
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      <Can permission="project.scan.run" goalId={projectId} capabilities={capabilities}>
-        <div>
-          <Button
-            disabled={busy || run.isPending}
-            onClick={() => run.mutate({ projectId, branch: null })}
-          >
-            {busy ? t("scan.running") : t("scan.run")}
-          </Button>
-        </div>
-      </Can>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="m-0 text-fg-muted text-sm">{t("scan.intro")}</p>
+        {rows.length > 0 ? start : null}
+      </div>
       {refusal ? (
         <Callout tone="warning">
           {rule === "noRunner"
@@ -106,17 +130,27 @@ export function ScanHistory({ projectId }: { readonly projectId: ProjectId }) {
         </Callout>
       ) : null}
       {scans.isPending ? (
-        <DataTable.Skeleton rows={3} columns={5} />
+        <DataTable.Skeleton rows={last} columns={7} />
+      ) : scans.isError ? (
+        <EmptyState
+          icon="alert"
+          title={t("scan.failed")}
+          description={describe(scans.error)?.message}
+          action={
+            <Button variant="secondary" onClick={() => void scans.refetch()}>
+              {t("action.retry")}
+            </Button>
+          }
+        />
       ) : rows.length === 0 ? (
         <EmptyState
           icon="graph"
           title={t("scan.empty")}
           description={t("scan.empty.description")}
+          action={start}
         />
       ) : (
-        <div className="overflow-x-auto">
-          <DataTable columns={columns} rows={rows} caption={t("scan.title")} />
-        </div>
+        <DataTable columns={columns} rows={rows} caption={t("scan.title")} />
       )}
     </div>
   );

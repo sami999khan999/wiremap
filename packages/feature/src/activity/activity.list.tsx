@@ -1,13 +1,11 @@
-import { useErrorMessage } from "../error/index.js";
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type ActivityDto,
   ActivityEntity,
   ActivityQueries,
   Button,
-  Callout,
   DataTable,
-  DateFormat,
   EmptyState,
   Select,
   type TableColumn,
@@ -15,6 +13,7 @@ import {
   useAppInfiniteQuery,
   useMemo,
   useState,
+  When,
 } from "../import.js";
 
 const ALL = "__all";
@@ -23,7 +22,6 @@ const ALL = "__all";
 // follows the cursor and never re-reads a row.
 export function ActivityList() {
   const { t } = useMessages("activity");
-  const describe = useErrorMessage();
   const client = useApiClient();
   const [action, setAction] = useState<string>(ALL);
   const filters = action === ALL ? {} : { action };
@@ -36,7 +34,11 @@ export function ActivityList() {
   );
 
   const columns: readonly TableColumn<ActivityDto>[] = [
-    { key: "when", header: t("activity.when"), cell: (row) => DateFormat.dateTime(row.occurredAt) },
+    {
+      key: "when",
+      header: t("activity.when"),
+      cell: (row) => <When date={row.occurredAt} className="whitespace-nowrap" />,
+    },
     {
       key: "who",
       header: t("activity.who"),
@@ -60,8 +62,8 @@ export function ActivityList() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="max-w-xs">
+    <>
+      <div className="w-full max-w-xs">
         <Select
           label={t("activity.filter.action")}
           value={action}
@@ -75,16 +77,20 @@ export function ActivityList() {
       {pages.isPending ? (
         <DataTable.Skeleton rows={5} columns={4} />
       ) : pages.isError ? (
-        <Callout tone="danger">{describe(pages.error)?.message}</Callout>
+        <LoadFailed query={pages} />
       ) : rows.length === 0 ? (
-        <EmptyState title={t("activity.empty")} />
+        <EmptyState
+          icon="activity"
+          title={t("activity.empty")}
+          description={t("activity.empty.description")}
+        />
       ) : (
         <>
           <DataTable columns={columns} rows={rows} caption={t("activity.title")} />
           {pages.hasNextPage ? (
             <Button
               variant="secondary"
-              disabled={pages.isFetchingNextPage}
+              pending={pages.isFetchingNextPage}
               onClick={() => void pages.fetchNextPage()}
             >
               {t("activity.loadMore")}
@@ -92,6 +98,6 @@ export function ActivityList() {
           ) : null}
         </>
       )}
-    </div>
+    </>
   );
 }

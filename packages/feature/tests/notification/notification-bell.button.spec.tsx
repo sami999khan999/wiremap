@@ -32,7 +32,10 @@ const clientWith = (count: number, calls: Calls) =>
 
 const render = (count: number, calls: Calls = { list: 0 }) =>
   renderWithFakes(
-    <NotificationBell href="/notifications" />,
+    <NotificationBell
+      href="/notifications"
+      renderLink={(href, content) => <a href={href}>{content}</a>}
+    />,
     capabilitiesWith([]),
     undefined,
     ["notification"],

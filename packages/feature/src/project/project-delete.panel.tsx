@@ -28,13 +28,14 @@ export function ProjectDeletePanel({
 
   return (
     <form
-      className="flex max-w-xl flex-col gap-4"
+      className="border-danger/50!"
       onSubmit={(event) => {
         event.preventDefault();
         remove.mutate({ projectId: project.id }, { onSuccess: onDeleted });
       }}
     >
-      <p className="m-0 text-sm text-fg-muted">{t("project.delete.description")}</p>
+      <h2 className="text-danger">{t("project.delete")}</h2>
+      <p className="text-fg-muted text-sm">{t("project.delete.description")}</p>
       <Field
         label={t("project.delete.confirm", { name: project.name })}
         htmlFor="project-delete-confirm"
@@ -51,7 +52,8 @@ export function ProjectDeletePanel({
         <Button
           type="submit"
           variant="danger"
-          disabled={typed !== project.name || remove.isPending}
+          pending={remove.isPending}
+          disabled={typed !== project.name}
         >
           {t("project.delete")}
         </Button>

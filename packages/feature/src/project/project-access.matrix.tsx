@@ -1,3 +1,4 @@
+import { LoadFailed } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
   DataTable,
@@ -30,6 +31,7 @@ export function ProjectAccessMatrix() {
   const data: ProjectAccessOverviewDto | undefined = overview.data;
 
   if (overview.isPending) return <DataTable.Skeleton rows={4} columns={3} />;
+  if (overview.isError) return <LoadFailed query={overview} />;
   if (!data || data.projects.length === 0)
     return <EmptyState icon="folder" title={t("project.accessOverview.empty")} />;
 
@@ -42,12 +44,12 @@ export function ProjectAccessMatrix() {
       : t(`project.accessOverview.via.${cell.via}`);
 
   return (
-    <div className="overflow-x-auto">
-      <table className={dataTableClassName.table}>
+    <div className={dataTableClassName.frame}>
+      <table className={`${dataTableClassName.table} border-0`}>
         <caption className="sr-only">{t("project.accessOverview.title")}</caption>
         <thead>
           <tr>
-            <th scope="col" className={dataTableClassName.header} />
+            <th scope="col" className={`${dataTableClassName.header} sticky left-0 z-1`} />
             {data.projects.map((project) => (
               <th key={project.id} scope="col" className={dataTableClassName.header}>
                 {project.name}
@@ -58,8 +60,11 @@ export function ProjectAccessMatrix() {
         <tbody>
           {data.members.map((member) => (
             <tr key={member.userId}>
-              <th scope="row" className={`${dataTableClassName.cell} text-start font-normal`}>
-                <span className="block font-medium">{member.name}</span>
+              <th
+                scope="row"
+                className={`${dataTableClassName.cell} sticky left-0 z-1 bg-surface text-start font-normal`}
+              >
+                <span className="block font-medium text-fg">{member.name}</span>
                 <span className="block text-xs text-fg-muted">{member.email}</span>
               </th>
               {data.projects.map((project) => {
@@ -69,7 +74,7 @@ export function ProjectAccessMatrix() {
                     {cell ? (
                       <span
                         className="inline-flex items-center gap-2 whitespace-nowrap"
-                        title={why(cell)}
+                        data-hint={why(cell)}
                       >
                         <RoleDot tone={TONE[cell.role]} />
                         {t(`project.role.${cell.role}`)}

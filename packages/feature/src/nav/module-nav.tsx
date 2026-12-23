@@ -2,6 +2,7 @@ import { useMessages } from "../i18n/index.js";
 import {
   type CapabilitySet,
   Icon,
+  type IconName,
   IconRegistry,
   type ModuleKey,
   ModuleRegistry,
@@ -24,12 +25,22 @@ export interface ModuleNavProps {
   readonly className?: string;
 }
 
+export interface ModuleLink {
+  readonly route: string;
+  readonly label: string;
+  readonly icon: IconName | null;
+}
+
 // Two lists joined on `module`: content says what a menu holds and in what order,
 // `ModuleRegistry` says who may see it. Neither can answer for the other.
-export function ModuleNav({ items, capabilities, renderLink, modules, className }: ModuleNavProps) {
+export function useModuleLinks(
+  items: readonly NavItem[],
+  capabilities: CapabilitySet,
+  modules?: readonly ModuleKey[],
+): readonly ModuleLink[] {
   const { t } = useMessages("nav");
 
-  const visible = useMemo(() => {
+  return useMemo(() => {
     const registry = ModuleRegistry.instance;
     // The gate decides membership, not the content row: an editor reordering a menu
     // cannot grant access, which is the whole reason `module` is the only join key.
@@ -39,22 +50,29 @@ export function ModuleNav({ items, capabilities, renderLink, modules, className 
 
     return items
       .filter((item) => allowed.has(item.module) && (placed === null || placed.has(item.module)))
-      .slice()
-      .sort((a, b) => a.order - b.order);
-  }, [items, capabilities, modules]);
+      .toSorted((a, b) => a.order - b.order)
+      .map((item) => ({
+        route: registry.gate(item.module as ModuleKey).route,
+        label: t(item.labelKey as Parameters<typeof t>[0]),
+        // Validated, not cast: a content row is wide by design, and an unknown name
+        // renders a `<use>` pointing at nothing rather than failing visibly.
+        icon: IconRegistry.isKnown(item.icon) ? item.icon : null,
+      }));
+  }, [items, capabilities, modules, t]);
+}
+
+// The links of one placement, as a labelled landmark.
+export function ModuleNav({ items, capabilities, renderLink, modules, className }: ModuleNavProps) {
+  const { t } = useMessages("nav");
+  const links = useModuleLinks(items, capabilities, modules);
 
   return (
     // Labelled, because the shell renders a second `<nav>` for the account links and a
     // screen reader listing two unnamed navigations has told the reader nothing.
     <nav aria-label={t("nav.sections")} className={className}>
-      {visible.map((item) => {
-        const gate = ModuleRegistry.instance.gate(item.module as ModuleKey);
-        // Validated, not cast: a content row is wide by design, and an unknown name
-        // renders a `<use>` pointing at nothing rather than failing visibly.
-        const icon = IconRegistry.isKnown(item.icon) ? <Icon name={item.icon} /> : null;
-
-        return renderLink(gate.route, t(item.labelKey as Parameters<typeof t>[0]), icon);
-      })}
+      {links.map(({ route, label, icon }) =>
+        renderLink(route, label, icon ? <Icon name={icon} /> : null),
+      )}
     </nav>
   );
 }

@@ -1,1 +1,1 @@
-export { ModuleNav, type ModuleNavProps } from "./module-nav.js";
+export { type ModuleLink, ModuleNav, type ModuleNavProps, useModuleLinks } from "./module-nav.js";

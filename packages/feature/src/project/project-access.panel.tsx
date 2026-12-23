@@ -4,7 +4,6 @@ import {
   Button,
   Callout,
   DataTable,
-  EmptyState,
   Field,
   type MemberDto,
   MemberQueries,
@@ -21,6 +20,7 @@ import {
   useApiClient,
   useAppQuery,
   useState,
+  useToasts,
 } from "../import.js";
 
 // Who can open a project beyond its default, and with what role. A grantee is a member or a
@@ -34,6 +34,7 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
   const teams = useAppQuery(TeamQueries.list(client, { limit: 100, offset: 0 }));
   const save = ProjectMutations.useSaveGrant(client);
   const revoke = ProjectMutations.useRevokeGrant(client);
+  const { show } = useToasts();
   const [grantee, setGrantee] = useState<string | null>(null);
   const [role, setRole] = useState<ProjectRole>("project_viewer");
 
@@ -59,8 +60,34 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
   ];
   const options = choices.map(({ value, label }) => ({ value, label }));
 
+  // One press takes access away, and one gives it back with the same role.
+  const take = (row: ProjectGrantDto) =>
+    revoke.mutate(
+      { projectId: project.id, grantId: row.id },
+      {
+        onSuccess: () =>
+          show({
+            title: t("project.access.revoked", { name: row.name }),
+            action: {
+              label: t("action.undo"),
+              onAct: () =>
+                save.mutate({
+                  projectId: project.id,
+                  userId: row.userId,
+                  teamId: row.teamId,
+                  role: row.role,
+                }),
+            },
+          }),
+      },
+    );
+
   const columns: readonly TableColumn<ProjectGrantDto>[] = [
-    { key: "name", header: t("project.access.grantee"), cell: (row) => row.name },
+    {
+      key: "name",
+      header: t("project.access.grantee"),
+      cell: (row) => <span className="font-medium">{row.name}</span>,
+    },
     {
       key: "kind",
       header: "",
@@ -71,12 +98,9 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
     {
       key: "actions",
       header: "",
+      align: "end",
       cell: (row) => (
-        <Button
-          variant="ghost"
-          disabled={revoke.isPending}
-          onClick={() => revoke.mutate({ projectId: project.id, grantId: row.id })}
-        >
+        <Button variant="ghost" disabled={revoke.isPending} onClick={() => take(row)}>
           {t("project.access.revoke")}
         </Button>
       ),
@@ -86,14 +110,15 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
   const refusal = describe(save.error ?? revoke.error);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <p className="m-0 text-sm text-fg-muted">
+    <section>
+      <h2>{t("project.settings.access")}</h2>
+      <p className="text-fg-muted text-sm">
         {project.visibility === "org"
           ? t("project.access.orgDefault", { role: t(`project.role.${project.defaultRole}`) })
           : t("project.access.restricted")}
       </p>
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="grid w-full gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           const choice = choices.find((each) => each.value === grantee);
@@ -107,7 +132,6 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
         <Field label={t("project.access.grantee")} htmlFor="project-grantee">
           <Select
             id="project-grantee"
-            className="min-w-64"
             label={t("project.access.grantee")}
             value={grantee}
             onValueChange={setGrantee}
@@ -128,7 +152,7 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
             }))}
           />
         </Field>
-        <Button type="submit" disabled={!grantee || save.isPending}>
+        <Button type="submit" pending={save.isPending} disabled={!grantee}>
           {t("project.access.grant")}
         </Button>
       </form>
@@ -136,7 +160,7 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
       {grants.isPending ? (
         <DataTable.Skeleton rows={2} columns={3} />
       ) : current.length === 0 ? (
-        <EmptyState title={t("project.access.empty")} />
+        <p className="text-fg-muted text-sm">{t("project.access.empty")}</p>
       ) : (
         <DataTable
           columns={columns}
@@ -144,6 +168,6 @@ export function ProjectAccessPanel({ project }: { readonly project: ProjectDto }
           caption={t("project.settings.access")}
         />
       )}
-    </div>
+    </section>
   );
 }

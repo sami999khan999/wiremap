@@ -3,6 +3,7 @@ import { useMessages } from "../i18n/index.js";
 import {
   Button,
   Callout,
+  CutText,
   Field,
   Input,
   type ProjectDto,
@@ -30,9 +31,9 @@ function RepositoryRow({
   const [rootPath, setRootPath] = useState(repository.rootPath ?? "");
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <li className="flex flex-col gap-4 border-border border-b py-5 first:pt-0 last:border-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-sm">{repository.fullName}</span>
+        <CutText className="font-medium text-sm">{repository.fullName}</CutText>
         <Button
           variant="ghost"
           disabled={remove.isPending}
@@ -84,7 +85,7 @@ function RepositoryRow({
             />
           </Field>
         </div>
-        <Button type="submit" variant="secondary" disabled={update.isPending}>
+        <Button type="submit" variant="secondary" pending={update.isPending}>
           {t("project.settings.save")}
         </Button>
       </form>
@@ -108,15 +109,19 @@ export function ProjectRepositoriesPanel({ project }: { readonly project: Projec
   const refusal = describe(add.error);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+    <section>
+      <h2>{t("project.repositories")}</h2>
+      {project.repositories.length === 0 ? (
+        <p className="text-fg-muted text-sm">{t("project.repositories.empty")}</p>
+      ) : null}
+      <ul className="m-0 flex list-none flex-col p-0">
         {project.repositories.map((repository) => (
           <RepositoryRow key={repository.id} project={project} repository={repository} />
         ))}
       </ul>
       {addable.length > 0 ? (
         <form
-          className="flex flex-wrap items-end gap-3"
+          className="grid w-full gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             const repository = addable.find((each) => each.externalId === choice);
@@ -135,12 +140,12 @@ export function ProjectRepositoriesPanel({ project }: { readonly project: Projec
               }))}
             />
           </Field>
-          <Button type="submit" variant="secondary" disabled={!choice || add.isPending}>
+          <Button type="submit" variant="secondary" pending={add.isPending} disabled={!choice}>
             {t("project.repositories.add")}
           </Button>
         </form>
       ) : null}
       {refusal ? <Callout tone="danger">{refusal.message}</Callout> : null}
-    </div>
+    </section>
   );
 }

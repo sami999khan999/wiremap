@@ -1,6 +1,6 @@
 import { useCapabilities } from "../auth/index.js";
 import { useMessages } from "../i18n/index.js";
-import { type ProjectDto, type TabItem, Tabs } from "../import.js";
+import { Page, type ProjectDto, type TabItem, Tabs } from "../import.js";
 import { ProjectAccessPanel } from "./project-access.panel.js";
 import { ProjectDeletePanel } from "./project-delete.panel.js";
 import { ProjectGeneralForm } from "./project-general.form.js";
@@ -41,14 +41,16 @@ export function ProjectSettings({ project, tab, onTab, onDeleted }: ProjectSetti
       onValueChange={(value) => onTab(value as ProjectSettingsTab)}
       items={items}
     >
-      {(value) => {
-        if (value === "general") return <ProjectGeneralForm project={project} />;
-        if (value === "repositories") return <ProjectRepositoriesPanel project={project} />;
-        if (value === "access") return <ProjectAccessPanel project={project} />;
-        if (value === "delete")
-          return <ProjectDeletePanel project={project} onDeleted={onDeleted} />;
-        return null;
-      }}
+      {(value) => (
+        <Page width="embedded">
+          {value === "general" ? <ProjectGeneralForm project={project} /> : null}
+          {value === "repositories" ? <ProjectRepositoriesPanel project={project} /> : null}
+          {value === "access" ? <ProjectAccessPanel project={project} /> : null}
+          {value === "delete" ? (
+            <ProjectDeletePanel project={project} onDeleted={onDeleted} />
+          ) : null}
+        </Page>
+      )}
     </Tabs>
   );
 }

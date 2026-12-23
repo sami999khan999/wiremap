@@ -1,6 +1,7 @@
 import type { ApiClient } from "@loadbearing/api-client";
 import type { NotificationDto } from "@loadbearing/contracts";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { NotificationList } from "../../src/notification/notification.list.js";
 import { capabilitiesWith, renderWithFakes } from "../support/render-with-fakes.js";
@@ -20,9 +21,12 @@ const clientWith = (list: () => Promise<unknown>) =>
     notification: { list, unreadCount: () => Promise.resolve({ count: 0 }) },
   }) as unknown as ApiClient;
 
+// What the app hands in: `feature` has no router of its own.
+const link = (href: string, content: ReactNode) => <a href={href}>{content}</a>;
+
 const render = (list: () => Promise<unknown>) =>
   renderWithFakes(
-    <NotificationList />,
+    <NotificationList renderLink={link} />,
     capabilitiesWith([]),
     undefined,
     ["notification"],
@@ -33,7 +37,7 @@ describe("NotificationList", () => {
   it("shows a skeleton rather than a list it does not have", async () => {
     const { container } = await render(() => new Promise(() => undefined));
 
-    expect(container.querySelector(".ui-data-table__skeleton-cell")).not.toBeNull();
+    expect(container.querySelector(".ui-skeleton")).not.toBeNull();
   });
 
   // The same regression the member list carries a guard for: a failed load must not
@@ -63,6 +67,13 @@ describe("NotificationList", () => {
     await waitFor(() => expect(screen.getByText("Your role changed")).toBeDefined());
   });
 
+  it("leads to what a notification is about", async () => {
+    await render(() => Promise.resolve({ items: [ROW], nextCursor: null }));
+
+    const found = await screen.findByRole("link", { name: "Your role changed" });
+    expect(found.getAttribute("href")).toBe("/settings/members");
+  });
+
   // A permanently greyed "load more" reads as something broken rather than as a list
   // that has finished, so it is absent on the last page.
   it("offers no load-more on the last page", async () => {
@@ -86,8 +97,8 @@ describe("NotificationList", () => {
       expect(screen.getByText("Nothing yet. This is where updates will appear.")).toBeDefined(),
     );
 
-    expect(screen.getByText("Unread only")).toBeDefined();
-    fireEvent.click(screen.getByText("Unread only"));
-    expect(screen.getByText("Unread only")).toBeDefined();
+    expect(screen.getByText("Unread")).toBeDefined();
+    fireEvent.click(screen.getByText("Unread"));
+    expect(screen.getByText("Unread")).toBeDefined();
   });
 });

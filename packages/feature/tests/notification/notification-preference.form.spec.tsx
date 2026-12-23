@@ -35,26 +35,20 @@ describe("NotificationPreferenceForm", () => {
     await waitFor(() => expect(container.querySelectorAll("fieldset").length).toBe(2));
   });
 
-  // `aria-pressed` is the only thing saying which of the three is current, since these
-  // are buttons rather than a radio group.
-  it("marks the saved mode as pressed", async () => {
-    const { container } = await render();
+  it("marks the saved mode as the one chosen", async () => {
+    await render();
 
-    await waitFor(() => expect(container.querySelector("fieldset")).not.toBeNull());
-
-    const pressed = [...container.querySelectorAll('[aria-pressed="true"]')];
-    expect(pressed.length).toBe(2);
+    await waitFor(() => expect(screen.getAllByRole("radiogroup")).toHaveLength(2));
+    const chosen = screen.getAllByRole("radio", { checked: true });
+    expect(chosen.map((each) => each.textContent)).toEqual(["Straight away", "Once a day"]);
   });
 
   it("sends the category, channel and mode of the button clicked", async () => {
     const updatePreference = vi.fn(() => Promise.resolve({ ok: true as const }));
-    const { container } = await render(updatePreference);
+    await render(updatePreference);
 
-    await waitFor(() => expect(container.querySelector("fieldset")).not.toBeNull());
-
-    const fieldset = container.querySelector("fieldset") as HTMLFieldSetElement;
-    const off = [...fieldset.querySelectorAll("button")].at(-1) as HTMLButtonElement;
-    fireEvent.click(off);
+    const [first] = await screen.findAllByRole("radio", { name: "Off" });
+    fireEvent.click(first as HTMLElement);
 
     await waitFor(() =>
       expect(updatePreference).toHaveBeenCalledWith({
@@ -70,8 +64,8 @@ describe("NotificationPreferenceForm", () => {
   it("shows the error the server sent when a save fails", async () => {
     await render(() => Promise.reject(new Error("FORBIDDEN")));
 
-    await waitFor(() => expect(screen.getAllByRole("button", { name: /off/i })).toHaveLength(2));
-    fireEvent.click(screen.getAllByRole("button", { name: /off/i })[0] as HTMLElement);
+    const [first] = await screen.findAllByRole("radio", { name: "Off" });
+    fireEvent.click(first as HTMLElement);
 
     await waitFor(() => expect(screen.getByRole("alert")).toBeDefined());
   });
