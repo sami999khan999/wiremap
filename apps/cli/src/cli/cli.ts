@@ -335,11 +335,16 @@ export class Cli {
     return 0;
   }
 
-  // The bundle ships `tree-sitter-php.wasm` beside itself; run from source, the analyzer
-  // finds the grammar in its own dependencies.
-  private static grammar(): { phpGrammar?: string } {
-    const beside = fileURLToPath(new URL("./tree-sitter-php.wasm", import.meta.url));
-    return existsSync(beside) ? { phpGrammar: beside } : {};
+  // The bundle ships each grammar beside itself; run from source, the analyzer finds them in
+  // its own dependencies.
+  private static grammar(): { phpGrammar?: string; rustGrammar?: string } {
+    const beside = (name: string) => fileURLToPath(new URL(`./${name}.wasm`, import.meta.url));
+    const phpGrammar = beside("tree-sitter-php");
+    const rustGrammar = beside("tree-sitter-rust");
+    return {
+      ...(existsSync(phpGrammar) ? { phpGrammar } : {}),
+      ...(existsSync(rustGrammar) ? { rustGrammar } : {}),
+    };
   }
 
   public static summary(doc: GraphDocument): string {

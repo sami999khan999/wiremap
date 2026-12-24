@@ -5,7 +5,7 @@ import { defineConfig } from "tsup";
 const require = createRequire(import.meta.url);
 
 // One ESM file with the workspace packages inlined; the three npm dependencies stay
-// external. The PHP grammar is copied beside it, so the installed CLI needs no native build.
+// external. The grammars are copied beside it, so the installed CLI needs no native build.
 export default defineConfig({
   entry: { index: "src/main.ts" },
   format: ["esm"],
@@ -18,9 +18,7 @@ export default defineConfig({
   banner: { js: "#!/usr/bin/env node" },
   async onSuccess() {
     await mkdir("dist", { recursive: true });
-    await copyFile(
-      require.resolve("tree-sitter-php/tree-sitter-php.wasm"),
-      "dist/tree-sitter-php.wasm",
-    );
+    for (const name of ["tree-sitter-php", "tree-sitter-rust"])
+      await copyFile(require.resolve(`${name}/${name}.wasm`), `dist/${name}.wasm`);
   },
 });

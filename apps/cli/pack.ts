@@ -7,6 +7,7 @@ import { parse } from "yaml";
 // workspace name stays `@loadbearing/cli`: the repository root already holds `wiremap`.
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "dist", "npm");
+const FILES = ["index.js", "tree-sitter-php.wasm", "tree-sitter-rust.wasm"];
 const manifest = JSON.parse(await readFile(join(here, "package.json"), "utf8")) as {
   version: string;
   description: string;
@@ -27,7 +28,7 @@ const dependencies = Object.fromEntries(
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const file of ["index.js", "tree-sitter-php.wasm"]) {
+for (const file of FILES) {
   await copyFile(join(here, "dist", file), join(out, file));
 }
 await copyFile(join(here, "README.md"), join(out, "README.md"));
@@ -41,7 +42,7 @@ await writeFile(
       description: manifest.description,
       type: "module",
       bin: { wiremap: "./index.js" },
-      files: ["index.js", "tree-sitter-php.wasm", "README.md", "LICENSE"],
+      files: [...FILES, "README.md", "LICENSE"],
       engines: { node: ">=22" },
       license: "AGPL-3.0-only",
       repository: { type: "git", url: "git+https://github.com/sami999khan999/wiremap.git" },
