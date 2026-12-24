@@ -1,0 +1,48 @@
+{
+  "name": "@loadbearing/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "wiremap's public page on Cloudflare: what the desktop app does, a live map, and the download behind an email.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "pnpm run build && wrangler dev",
+    "db:local": "wrangler d1 migrations apply wiremap-site --local",
+    "db:remote": "wrangler d1 migrations apply wiremap-site --remote",
+    "app:upload": "node upload-app.mjs",
+    "deploy": "pnpm run build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json",
+    "test": "vitest run",
+    "clean": "rimraf dist .wrangler"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@loadbearing/content": "workspace:*",
+    "@loadbearing/contracts": "workspace:*",
+    "@loadbearing/diagram": "workspace:*",
+    "@loadbearing/feature": "workspace:*",
+    "@loadbearing/ui": "workspace:*",
+    "elkjs": "catalog:",
+    "glass-scroll": "catalog:",
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@loadbearing/graph": "workspace:*",
+    "@loadbearing/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@vitejs/plugin-react": "catalog:",
+    "rimraf": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

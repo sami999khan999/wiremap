@@ -1,0 +1,45 @@
+{
+  "name": "@loadbearing/desktop",
+  "version": "0.1.1",
+  "private": true,
+  "description": "wiremap as a desktop app: the map and insights of a folder on this computer, with no account and no server.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "helper": "node build-helper.mjs",
+    "app:dev": "pnpm run helper && tauri dev",
+    "app:build": "pnpm run helper && RUSTFLAGS=\"--remap-path-prefix=$HOME=/build\" tauri build",
+    "app:build:windows": "node build-helper.mjs win32-x64 && RUSTFLAGS=\"--remap-path-prefix=$HOME=/build\" tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc",
+    "app:install": "node install-linux.mjs",
+    "app:pack": "node pack-linux.mjs",
+    "clean": "rimraf dist src-tauri/helper"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@loadbearing/content": "workspace:*",
+    "@loadbearing/contracts": "workspace:*",
+    "@loadbearing/diagram": "workspace:*",
+    "@loadbearing/feature": "workspace:*",
+    "@loadbearing/ui": "workspace:*",
+    "@tauri-apps/api": "catalog:",
+    "elkjs": "catalog:",
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  },
+  "devDependencies": {
+    "@loadbearing/cli": "workspace:*",
+    "@loadbearing/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@tauri-apps/cli": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@vitejs/plugin-react": "catalog:",
+    "rimraf": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
