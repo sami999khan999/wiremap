@@ -11,8 +11,11 @@ source: owner request 2026-12-24 ("improve the ui … make the diagram performan
 > Status: `[ ]` todo, `[~]` in progress, `[x]` done.
 >
 > - [x] Part 1. The diagram
-> - [~] Part 2. The experience
-> - [ ] Part 3. The code reader
+> - [~] Part 2. The experience. Left: a last look at 390 px dark, keyboard only, reduced motion
+>   and a slow network.
+> - [~] Part 3. The code reader. Rust, Laravel Rust and the fixes are in, and so is version 2 of
+>   the graph. Left: the explorer's names, legend and lines for the new kinds, the analyzer's docs,
+>   cycles in Compare without `lazy` edges, and a check against real projects.
 > - [ ] Part 4. The desktop app
 
 ## Context
