@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Wiremap</title>
+  <rect x="8" y="8" width="496" height="496" rx="56" fill="#14171c" stroke="#3b434e" stroke-width="16" />
+  <g transform="translate(22 -9) scale(13)" fill="none" stroke="#f1f4f8" stroke-width="2.75" stroke-linecap="round">
+    <path d="M12.5 12h11M10.8 15l5.4 10.6M25.2 15l-5.4 10.6" />
+    <circle cx="9" cy="12" r="3.5" />
+    <circle cx="27" cy="12" r="3.5" />
+    <circle cx="18" cy="29" r="3.5" fill="#6fb1f0" stroke="#6fb1f0" />
+  </g>
+</svg>

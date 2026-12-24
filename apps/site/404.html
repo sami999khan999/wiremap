@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="wiremap">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Not found: Wiremap</title>
+    <link rel="icon" href="/image/icon.svg" type="image/svg+xml" />
+    <script>
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.mode = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    </script>
+    <link rel="stylesheet" href="/src/style/site.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wide top-row">
+        <a class="brand" href="/"><img src="/image/icon.svg" alt="" width="28" height="28" />Wiremap</a>
+        <a class="button" href="/#download">Download</a>
+      </div>
+    </header>
+    <main class="wide text">
+      <h1>Nothing is wired to this address.</h1>
+      <p>The page may have moved. <a href="/">Go to the front page</a>.</p>
+    </main>
+  </body>
+</html>

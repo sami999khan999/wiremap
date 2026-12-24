@@ -1,0 +1,8 @@
+{
+  "extends": "@loadbearing/tsconfig/react.json",
+  "compilerOptions": {
+    "verbatimModuleSyntax": false,
+    "types": ["vite/client", "node"]
+  },
+  "include": ["./**/*.ts", "./**/*.tsx", "../../vite.config.ts"]
+}

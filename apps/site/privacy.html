@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="wiremap">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: Wiremap</title>
+    <link rel="icon" href="/image/icon.svg" type="image/svg+xml" />
+    <script>
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.mode = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    </script>
+    <link rel="stylesheet" href="/src/style/site.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wide top-row">
+        <a class="brand" href="/"><img src="/image/icon.svg" alt="" width="28" height="28" />Wiremap</a>
+        <a class="button" href="/#download">Download</a>
+      </div>
+    </header>
+    <main class="wide text">
+      <h1>Privacy</h1>
+      <h2>The app</h2>
+      <p>The desktop app sends nothing. It reads the folder you pick, on your computer, and has no account and no server.</p>
+      <h2>This site</h2>
+      <p>When you ask for a download, we keep:</p>
+      <ul>
+        <li>your email address</li>
+        <li>which file you asked for first, and the date</li>
+        <li>whether you ticked the box for news of new versions</li>
+      </ul>
+      <p>We write to you only if you ticked that box, or asked to be told when Wiremap is ready for your system. We don’t sell or share the list.</p>
+      <p>Downloads are counted per day and per file, without who made them. One cookie remembers that you left an email, so you are asked once. It doesn’t hold your address. There are no ads and no trackers.</p>
+      <p>The site runs on Cloudflare, which stores the list for us and handles your IP address to deliver the page and stop abuse.</p>
+      <h2>Being removed</h2>
+      <p>Open an <a href="https://github.com/sami999khan999/wiremap/issues">issue on GitHub</a> to ask for your address to be deleted. Issues are public, so don’t write the address there: say you want to be removed and we will arrange the rest.</p>
+    </main>
+  </body>
+</html>

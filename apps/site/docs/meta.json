@@ -1,0 +1,5 @@
+{
+  "title": "site",
+  "description": "The public page on Cloudflare: a live map, and the desktop app's download",
+  "pages": ["index"]
+}

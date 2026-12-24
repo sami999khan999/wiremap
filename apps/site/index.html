@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-theme="wiremap">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wiremap: see how your code is wired</title>
+    <meta name="description" content="A desktop app that reads a folder of code and draws what imports what, every route, and everything a change would reach. Nothing leaves your computer." />
+    <link rel="canonical" href="https://wiremap.prodigycorp.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://wiremap.prodigycorp.workers.dev/" />
+    <meta property="og:title" content="Wiremap: see how your code is wired" />
+    <meta property="og:description" content="A desktop app that draws what imports what, every route, and everything a change would reach." />
+    <meta property="og:image" content="https://wiremap.prodigycorp.workers.dev/image/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/image/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/image/icon-180.png" />
+    <script>
+      // Before the first paint, so a dark system never flashes the light page.
+      const dark = matchMedia("(prefers-color-scheme: dark)");
+      const follow = () => {
+        document.documentElement.dataset.mode = dark.matches ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark.matches ? "dark" : "light";
+      };
+      follow();
+      dark.addEventListener("change", follow);
+    </script>
+    <link rel="stylesheet" href="/src/style/site.css" />
+  </head>
+  <body>
+    <a class="ui-skip-link" href="#main">Skip to the page</a>
+    <header class="top">
+      <div class="wide top-row">
+        <a class="brand" href="/"><img src="/image/icon.svg" alt="" width="28" height="28" />Wiremap</a>
+        <nav class="top-links" aria-label="Page">
+          <a href="#features">What it does</a>
+          <a href="#private">Privacy</a>
+          <a href="#questions">Questions</a>
+          <a href="https://github.com/sami999khan999/wiremap">GitHub</a>
+        </nav>
+        <a class="button" href="#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="far" aria-hidden="true"><div class="ground" data-drift="0.35"></div></div>
+      <section class="hero wide">
+        <section class="scene" aria-label="A small Next.js shop, drawn as a map">
+          <div class="view">
+            <div class="sway">
+              <div class="board">[[board]]</div>
+            </div>
+          </div>
+          <div class="lines">
+            <p data-line class="is-on"><b>A small Next.js shop.</b> Every line is an import.</p>
+            <p data-line><b>Say you change cart.ts.</b> What else moves with it?</p>
+            <p data-line><b>5 files, and 3 of them are routes.</b></p>
+          </div>
+        </section>
+        <div class="hero-copy">
+          <h1><span>See how</span> <span>your code</span> <span>is wired.</span></h1>
+          <p class="lead">
+            Wiremap reads a folder on your computer and draws what imports what. Pick a file to see
+            everything a change to it would reach.
+          </p>
+          <div class="actions">
+            <a class="button button-main button-big" href="/download/deb" data-get="deb">Download for Linux</a>
+            <button class="button button-big" type="button" data-demo>Try the live map</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="rails">
+        <section class="part show" id="demo">
+          <div class="part-copy" data-seen>
+            <h2>The same shop, in the app.</h2>
+            <p>Folders open into files, and every file into what it touches. This one runs right here.</p>
+          </div>
+          <div class="deck-view" data-rise>
+            <div class="deck">
+              <div class="frame">
+                <picture>
+                  <source media="(prefers-color-scheme: dark)" srcset="/image/map-dark-1360.webp 1360w, /image/map-dark-2720.webp 2720w" sizes="(min-width: 1240px) 1160px, 100vw" />
+                  <img src="/image/map-light-1360.webp" srcset="/image/map-light-1360.webp 1360w, /image/map-light-2720.webp 2720w" sizes="(min-width: 1240px) 1160px, 100vw" width="1360" height="800" alt="Wiremap with cart.ts selected: the folders that depend on it are lit on the map, and a panel lists what imports it." />
+                </picture>
+                <button class="frame-open" type="button" data-demo>
+                  <span class="frame-label">Open the live map</span>
+                </button>
+              </div>
+              <picture class="float">
+                <source media="(prefers-color-scheme: dark)" srcset="/image/panel-dark.webp" />
+                <img src="/image/panel-light.webp" width="622" height="960" loading="lazy" alt="" />
+              </picture>
+            </div>
+          </div>
+        </section>
+
+        <section class="part" id="features">
+          <div class="part-copy" data-seen>
+            <h2>What one reading tells you.</h2>
+          </div>
+          <ul class="tiles" data-seen>
+            <li class="tile" data-lean>
+              <div class="art art-ring" aria-hidden="true">
+                <svg aria-hidden="true" viewBox="0 0 240 160"><g class="ring"><circle cx="120" cy="80" r="46" /></g><g class="ring-nodes"><rect x="68" y="73" width="14" height="14" /><rect x="158" y="73" width="14" height="14" /></g><text x="58" y="84" text-anchor="end">orders</text><text x="182" y="84">email</text></svg>
+              </div>
+              <h3>Import cycles</h3>
+              <p>Files that import each other, drawn as the ring they make.</p>
+            </li>
+            <li class="tile" data-lean>
+              <div class="art art-loose" aria-hidden="true">
+                <svg aria-hidden="true" viewBox="0 0 240 160"><path d="M62 52h44M62 108h44M134 52h20v28h20M134 108h20V80" /><rect x="34" y="40" width="28" height="24" /><rect x="34" y="96" width="28" height="24" /><rect x="106" y="40" width="28" height="24" /><rect x="106" y="96" width="28" height="24" /><rect x="174" y="68" width="28" height="24" /><rect class="loose" x="180" y="122" width="28" height="24" /></svg>
+              </div>
+              <h3>Unused files</h3>
+              <p>What nothing in the project reaches any more, and exports no one imports.</p>
+            </li>
+            <li class="tile" data-lean>
+              <div class="art art-layers" aria-hidden="true"><i></i><i></i><i></i></div>
+              <h3>Whole monorepos</h3>
+              <p>Apps and packages on one map, with the imports that cross between them.</p>
+            </li>
+            <li class="tile tile-wide" data-lean>
+              <div class="art art-routes" aria-hidden="true">
+                <span><b>PAGE</b>/products/:id<em>page.tsx</em></span>
+                <span><b>GET</b>/api/orders<em>route.ts</em></span>
+                <span><b>POST</b>/api/checkout<em>no guard</em></span>
+              </div>
+              <h3>Every route, and the file behind it</h3>
+              <p>Read from the code and grouped by path. Those with no guard are listed on their own.</p>
+            </li>
+            <li class="tile tile-wide" data-lean>
+              <div class="art art-reads" aria-hidden="true">
+                <span>Next.js</span><span>NestJS</span><span>TanStack Start</span><span>Laravel</span><span>TypeScript</span><span>JavaScript</span><span>PHP</span><span>Rust</span>
+              </div>
+              <h3>Reads what you write in</h3>
+              <p>Imports in TypeScript, JavaScript, PHP and Rust. Routes from Next.js, NestJS, TanStack Start and Laravel.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="part part-swing" id="insights">
+          <div class="part-copy" data-seen>
+            <h2>A list of what to fix next.</h2>
+            <p>
+              Insights puts it all on one page: the cycle, the forgotten banner and four routes with no guard. Each line takes you to its place on the map.
+            </p>
+          </div>
+          <div class="swing-view" data-rise>
+            <div class="swing frame">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="/image/insights-dark-1360.webp 1360w, /image/insights-dark-2720.webp 2720w" sizes="(min-width: 960px) 900px, 100vw" />
+                <img src="/image/insights-light-1360.webp" srcset="/image/insights-light-1360.webp 1360w, /image/insights-light-2720.webp 2720w" sizes="(min-width: 960px) 900px, 100vw" width="1360" height="800" loading="lazy" alt="The Insights page: an import cycle drawn as a ring, routes without a guard, the most imported files and an unused file." />
+              </picture>
+            </div>
+          </div>
+        </section>
+
+        <section class="part" id="private">
+          <div class="part-copy" data-seen>
+            <h2>Your code stays on your computer.</h2>
+          </div>
+          <ul class="promises" data-seen>
+            <li><h3>Nothing is sent</h3><p>The folder is read and mapped on your machine. There is no account and no server behind the app.</p></li>
+            <li><h3>Nothing is run</h3><p>Files are read as text. Your project’s own code, scripts and dependencies are never started.</p></li>
+            <li><h3>Nothing is changed</h3><p>Wiremap only reads. It writes no file into your project.</p></li>
+          </ul>
+        </section>
+
+        <section class="part" id="download">
+          <div class="part-copy" data-seen>
+            <h2>Download Wiremap [[version]]</h2>
+            <p>Free, with no account. For 64-bit Windows and Linux, about 50 MB. We ask for your email first.</p>
+          </div>
+          <ul class="files" data-seen>
+            <li>
+              <div><h3>Windows</h3><p>An early build for Windows 10 and 11</p></div>
+              <a class="button button-main" href="/download/windows" data-get="windows">Download .exe</a>
+            </li>
+            <li>
+              <div><h3>Debian and Ubuntu</h3><p>A .deb for Ubuntu 24.04, Debian 13, or newer</p></div>
+              <a class="button button-main" href="/download/deb" data-get="deb">Download .deb</a>
+            </li>
+            <li>
+              <div><h3>Arch, Fedora and others</h3><p>A .tar.gz that installs without root. Needs WebKitGTK 4.1</p></div>
+              <a class="button button-main" href="/download/tar" data-get="tar">Download .tar.gz</a>
+            </li>
+            <li>
+              <div><h3>macOS</h3><p>Not ready yet</p></div>
+              <button class="button" type="button" data-get="macos">Tell me when it is</button>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="wide questions" id="questions">
+        <h2>Questions</h2>
+        <div class="asked">
+          <div class="ask"><h3><button type="button" aria-expanded="false" aria-controls="q1">Why do you ask for my email?</button></h3><div class="fold" id="q1"><div><p>To know how many people use Wiremap. You get news of new versions only if you tick the box. <a href="/privacy">What is kept</a> is one short page.</p></div></div></div>
+          <div class="ask"><h3><button type="button" aria-expanded="false" aria-controls="q2">Does it work on a large project?</button></h3><div class="fold" id="q2"><div><p>Wiremap’s own code is over 1,800 files, and a reading of it takes about five seconds. Folders start closed, so the map stays readable, and you open the ones you need.</p></div></div></div>
+          <div class="ask"><h3><button type="button" aria-expanded="false" aria-controls="q3">What if my framework isn’t listed?</button></h3><div class="fold" id="q3"><div><p>You still get the map, the impact of a change, cycles and unused files for TypeScript, JavaScript, PHP and Rust. Only the list of routes needs a framework Wiremap knows.</p></div></div></div>
+          <div class="ask"><h3><button type="button" aria-expanded="false" aria-controls="q4">How do I update or remove it?</button></h3><div class="fold" id="q4"><div><p>The app doesn’t update itself yet: install the new version over the old one. To remove it, use Settings on Windows, run <code>sudo apt remove wiremap</code>, or <code>./install.sh --remove</code> from the .tar.gz.</p></div></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wide foot-row">
+        <span class="brand"><img src="/image/icon.svg" alt="" width="22" height="22" />Wiremap</span>
+        <nav aria-label="More">
+          <a href="https://github.com/sami999khan999/wiremap">GitHub</a>
+          <a href="/privacy">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <dialog class="get" id="get" aria-labelledby="get-title">
+      <form class="get-form" novalidate>
+        <h2 id="get-title">Download Wiremap</h2>
+        <p class="get-what"></p>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="get-error" /></label>
+        <p class="get-error" id="get-error" role="alert"></p>
+        <label class="tick"><input name="updates" type="checkbox" /><span>Email me when there is a new version</span></label>
+        <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off" /></label>
+        <div class="get-actions">
+          <button class="button" type="button" data-close>Cancel</button>
+          <button class="button button-main" type="submit">Download</button>
+        </div>
+      </form>
+      <div class="get-done" hidden>
+        <h2>Your download has started</h2>
+        <p class="get-next"></p>
+        <div class="command" hidden><code></code><button class="button" type="button" data-copy>Copy</button></div>
+        <div class="get-actions">
+          <a class="get-again" href="/download/deb" hidden>Start it again</a>
+          <button class="button button-main" type="button" data-close>Done</button>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/client/page.ts"></script>
+  </body>
+</html>
