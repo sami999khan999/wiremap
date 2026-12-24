@@ -1,5 +1,5 @@
 import type { ApiClient, GraphDocument, PaginationQuery, ProjectId, ScanId } from "../import.js";
-import { GRAPH_VERSION, queryOptions } from "../import.js";
+import { GRAPH_VERSIONS, queryOptions } from "../import.js";
 import { QueryKeys } from "../key/index.js";
 
 export class ScanQueries {
@@ -41,7 +41,7 @@ export class ScanQueries {
           response.body.pipeThrough(new DecompressionStream("gzip")),
         ).text();
         const document = JSON.parse(text) as GraphDocument;
-        if (document.version !== GRAPH_VERSION) throw new Error("graph-version");
+        if (!GRAPH_VERSIONS.includes(document.version)) throw new Error("graph-version");
         return document;
       },
       staleTime: Number.POSITIVE_INFINITY,

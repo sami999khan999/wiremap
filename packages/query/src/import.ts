@@ -141,7 +141,7 @@ export type {
   WebhookDto,
   WebhookId,
 } from "@loadbearing/contracts";
-export { GRAPH_VERSION } from "@loadbearing/contracts";
+export { GRAPH_VERSIONS } from "@loadbearing/contracts";
 
 // ── @loadbearing/errors ──────────────────────────────────────────────────────
 // Retryability is a fact about the code, declared once in the catalog and read here.
