@@ -1,5 +1,5 @@
 import { useMessages } from "../i18n/index.js";
-import { type GraphDocument, type ReactNode, RoleDot, Select } from "../import.js";
+import { type GraphDocument, type ReactNode, RoleDot, ScrollArea, Select } from "../import.js";
 import type { ExplorerState, ExplorerView } from "./explorer-model.js";
 import { PLAIN_BUTTON, RoleTones } from "./role-tone.js";
 
@@ -41,7 +41,7 @@ export function RoleSidebar({ document, view, state, onState }: RoleSidebarProps
   const filtered = [state.role, state.folder, state.repository].some((each) => each !== null);
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto bg-surface px-2 py-4">
+    <ScrollArea className="h-full bg-surface" contentClassName="flex flex-col gap-6 px-2 py-4">
       <section>
         <div className="mb-1 flex h-6 items-center justify-between gap-2 px-2">
           <h2 className="m-0 font-semibold text-fg-muted text-xs">
@@ -120,7 +120,7 @@ export function RoleSidebar({ document, view, state, onState }: RoleSidebarProps
           />
         </Labelled>
       </section>
-    </div>
+    </ScrollArea>
   );
 }
 

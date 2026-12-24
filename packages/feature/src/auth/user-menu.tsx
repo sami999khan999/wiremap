@@ -45,7 +45,7 @@ export function UserMenu({
               <Avatar
                 name={user.name || user.email}
                 size="sm"
-                className="rounded-full ring-1 ring-border shrink-0"
+                className="ring-1 ring-border shrink-0"
               />
               <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
                 <span className="ui-cut text-xs font-medium text-fg">

@@ -32,7 +32,7 @@ export function NotificationBell({ href, renderLink, limit = 5 }: NotificationBe
             // Absent rather than a zero badge: an empty bell is the quiet state, and a
             // "0" reads as a number worth looking at.
             count > 0 ? (
-              <span className="ui-arrive -top-0.5 -right-1 absolute min-w-4.5 rounded-full bg-primary px-1 text-center font-medium text-primary-fg text-xs leading-4.5 tabular-nums">
+              <span className="ui-arrive -top-0.5 -right-1 absolute min-w-4.5 rounded-sm bg-primary px-1 text-center font-medium text-primary-fg text-xs leading-4.5 tabular-nums">
                 {count >= CAP ? "99+" : String(count)}
               </span>
             ) : null

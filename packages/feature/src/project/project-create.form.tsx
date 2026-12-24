@@ -130,7 +130,7 @@ export function ProjectCreateForm({ githubResult, onCreated }: ProjectCreateForm
               <li className="px-2 py-1 text-xs text-fg-muted">{t("project.repositories.pick")}</li>
               {repositories.map((repository) => (
                 <li key={repository.externalId}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded px-2 py-1.5 hover:bg-muted">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-sm px-2 py-1.5 hover:bg-muted">
                     <input
                       type="checkbox"
                       checked={picked.has(repository.externalId)}

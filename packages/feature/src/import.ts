@@ -213,6 +213,7 @@ export {
   RoleDot,
   type RoleTone,
   readerClassName,
+  ScrollArea,
   SearchTrigger,
   Segmented,
   Select,

@@ -33,12 +33,20 @@ read shows "scan again" rather than failing.
   - An edge with any uncertain member is dashed.
 - **Dimming:**
   - a role highlight dims every file of another role, and every folder with none of that role;
-  - "Show impact" dims everything outside the selected file's transitive dependents, and numbers
-    each dependent by its distance.
+  - "Show them on the map", under "If this file changes", dims everything outside the selected
+    file's transitive dependents, and numbers each dependent by its distance.
 - **Filters** keep one folder or one repository.
 
 `tests/graph/explorer.spec.ts` builds a 5,000-file view in the budget of one second. Locally it
 takes tens of milliseconds.
+
+## The side panel
+
+`PanelSection` draws each part under its heading, and `PanelFacts` the numbers a panel opens with.
+- **Files** are a name over its folder. A name many files share, such as `index.ts`, brings the
+  folder that sets it apart.
+- **Routes** past a dozen are folded by the paths they share (`RouteGroups`); the ones that share
+  nothing come last, under "Other paths".
 
 ## The map
 

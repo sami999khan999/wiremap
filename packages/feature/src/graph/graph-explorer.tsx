@@ -8,6 +8,7 @@ import {
   Icon,
   type ReactNode,
   ResizablePanels,
+  ScrollArea,
   Sheet,
   Tabs,
   useCallback,
@@ -173,7 +174,7 @@ export function GraphExplorer({
     ) : (
       <OverviewPanel document={document} onSelect={go} notes={comments?.notes(go)} />
     );
-    if (!renderAsk) return <div className="h-full overflow-y-auto bg-surface">{facts}</div>;
+    if (!renderAsk) return <ScrollArea className="h-full bg-surface">{facts}</ScrollArea>;
     return (
       <Tabs
         className="h-full bg-surface [&>.ui-tabset__list]:m-3 [&>.ui-tabset__list]:mb-0"
@@ -192,7 +193,7 @@ export function GraphExplorer({
           value === "ask" ? (
             renderAsk(selected, go)
           ) : (
-            <div className="h-full overflow-y-auto">{facts}</div>
+            <ScrollArea className="h-full">{facts}</ScrollArea>
           )
         }
       </Tabs>
