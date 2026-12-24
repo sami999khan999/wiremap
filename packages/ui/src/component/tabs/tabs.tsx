@@ -17,9 +17,8 @@ export interface TabsProps {
   readonly className?: string;
 }
 
-// Not `ui-tabs`: that is the name Markdown writes, and its styles would apply here too.
-// A segmented tab list over one panel, on Base UI: arrow keys move, Home and End jump.
-// The marker behind the chosen tab is --muted, like `ThemeToggle`: navigation chrome, not an action.
+// A segmented tab list over one panel, on Base UI: arrow keys move, Home and End jump. Its
+// classes are not `ui-tabs`, which is the name Markdown writes.
 export function Tabs({ label, value, onValueChange, items, children, className }: TabsProps) {
   return (
     <BaseTabs.Root

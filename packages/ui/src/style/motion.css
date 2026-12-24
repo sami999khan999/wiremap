@@ -227,7 +227,7 @@
 @supports (animation-timeline: scroll()) {
   .ui-cut {
     text-overflow: clip;
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--ui-cut)), transparent);
+    mask-image: linear-gradient(to right, var(--fg) calc(100% - var(--ui-cut)), transparent);
     animation: ui-cut 1s linear both;
     animation-timeline: scroll(self inline);
   }
@@ -241,8 +241,8 @@
     mask: linear-gradient(
       to right,
       transparent,
-      #000 var(--ui-edge-start),
-      #000 calc(100% - var(--ui-edge-end)),
+      var(--fg) var(--ui-edge-start),
+      var(--fg) calc(100% - var(--ui-edge-end)),
       transparent
     );
     animation:
@@ -258,8 +258,8 @@
     mask: linear-gradient(
       to bottom,
       transparent,
-      #000 var(--ui-edge-start),
-      #000 calc(100% - var(--ui-edge-end)),
+      var(--fg) var(--ui-edge-start),
+      var(--fg) calc(100% - var(--ui-edge-end)),
       transparent
     );
     animation:

@@ -77,9 +77,8 @@ const POPUP =
 const ITEM =
   "ui-menu__option flex cursor-pointer items-center gap-2 rounded-sm p-2 text-fg text-sm outline-none data-disabled:cursor-not-allowed data-highlighted:bg-muted data-disabled:opacity-50 pointer-coarse:min-h-11";
 
-// A select that can show an icon and a second line, which a native `<select>` cannot. Base
-// UI owns the listbox: arrow keys, Home and End, typeahead, Escape, and focus back out. A long
-// list has a search at its top.
+// A select with icons and a second line, which a native `<select>` cannot show. Base UI owns the
+// listbox: arrow keys, typeahead, Escape, focus back out. A long list has a search at its top.
 export function Select(props: SelectProps) {
   return props.options.length >= SEARCHED ? (
     <SearchedSelect {...props} />

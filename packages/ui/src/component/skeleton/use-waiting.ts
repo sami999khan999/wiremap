@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "../../import.js";
 const LATER = 400;
 const HOLD = 300;
 
-// Turns "is it loading" into "is a skeleton up". Draw the skeleton whenever this is true, with
-// the class `ui-late`: its room is taken at once, and it shows itself only if the wait goes on.
-// One that did show stays long enough to be seen, because one that blinks is worse than none.
+// Whether a skeleton is up. Give it the class `ui-late`: it takes its room at once, shows only if
+// the wait goes on, and then stays long enough to be seen.
 export function useWaiting(pending: boolean): boolean {
   const [held, setHeld] = useState(false);
   const since = useRef(0);
