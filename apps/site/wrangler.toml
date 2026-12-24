@@ -1,0 +1,34 @@
+# wiremap's public page, at https://wiremap.prodigycorp.workers.dev: `pnpm run deploy` from here.
+name = "wiremap"
+main = "src/main.ts"
+compatibility_date = "2026-09-01"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# The page itself is static; the Worker answers only these.
+run_worker_first = ["/api/*", "/download/*", "/stats", "/stats/*"]
+
+[vars]
+# The release on offer. `pnpm run app:upload` puts its files in the bucket first.
+VERSION = "0.1.1"
+
+# Download counts and the emails people leave (migrations/). Seen at /stats.
+[[d1_databases]]
+binding = "DB"
+database_name = "wiremap-site"
+database_id = "9600f4a1-18c7-4280-bbc1-eeacb94f5464"
+
+# The app's files. Private: only /download/* reads it.
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "wiremap-downloads"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1003"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
