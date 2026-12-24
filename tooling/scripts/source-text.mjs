@@ -24,6 +24,24 @@ export function specifiers(source) {
   return found;
 }
 
+// Where the regular expression opening at `open` ends, or -1 when that `/` divides. What stands
+// before it tells the two apart. Its quotes and brackets are data, as a string's are.
+export function regexEnd(source, open) {
+  if (
+    source[open] !== "/" ||
+    !/(?:^|[(,=:[!&|?;{]|=>|\breturn)\s*$/.test(source.slice(Math.max(0, open - 80), open))
+  )
+    return -1;
+  let set = false;
+  for (let i = open + 1; i < source.length && source[i] !== "\n"; i += 1) {
+    if (source[i] === "\\") i += 1;
+    else if (source[i] === "[") set = true;
+    else if (source[i] === "]") set = false;
+    else if (source[i] === "/" && !set) return i;
+  }
+  return -1;
+}
+
 // Comments blanked, newlines kept, so a line number still means what it says. Strings
 // are walked rather than skipped over, or a `//` inside one would blank the rest of a line.
 export function withoutComments(source) {
@@ -43,6 +61,13 @@ export function withoutComments(source) {
       const skipped = source.slice(i, end === -1 ? source.length : end + 2);
       out += skipped.replaceAll(/[^\n]/g, " ");
       i += skipped.length - 1;
+      continue;
+    }
+
+    const regex = regexEnd(source, i);
+    if (regex !== -1) {
+      out += source.slice(i, regex + 1);
+      i = regex;
       continue;
     }
 
@@ -82,6 +107,12 @@ export function topLevelAwait(source) {
         if (clean[i] === "\n") line += 1;
         i += clean[i] === "\\" ? 2 : 1;
       }
+      continue;
+    }
+
+    const regex = regexEnd(clean, i);
+    if (regex !== -1) {
+      i = regex;
       continue;
     }
 

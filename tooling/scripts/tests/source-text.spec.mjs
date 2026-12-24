@@ -75,6 +75,13 @@ describe("topLevelAwait", () => {
     expect(topLevelAwait("async function f() {\n  await init();\n}\n")).toBeNull();
   });
 
+  it("reads past a bracket or a quote inside a regular expression", () => {
+    const f = "async function f() {\n  const r = /['\"]\\)/.exec(s);\n  await init();\n}\n";
+    expect(topLevelAwait(f)).toBeNull();
+    expect(topLevelAwait(`${f}await init();\n`)).toBe(5);
+    expect(topLevelAwait("const half = a / 2;\nawait init(b / 2);\n")).toBe(2);
+  });
+
   it("ignores one inside a comment or a string", () => {
     expect(topLevelAwait("// await init();\n")).toBeNull();
     expect(topLevelAwait('const s = "await init()";\n')).toBeNull();
