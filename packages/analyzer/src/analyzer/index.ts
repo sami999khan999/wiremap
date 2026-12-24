@@ -1,6 +1,2 @@
-export {
-  type AnalyzedRepository,
-  type AnalyzeOptions,
-  Analyzer,
-  DEFAULT_IGNORE,
-} from "./analyzer.js";
+export { type AnalyzedRepository, type AnalyzeOptions, Analyzer } from "./analyzer.js";
+export { DEFAULT_IGNORE, Inputs } from "./inputs.js";

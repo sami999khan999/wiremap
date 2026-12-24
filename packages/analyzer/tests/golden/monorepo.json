@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "meta": {
     "analyzer": "test",
     "generatedAt": "2026-10-03T00:00:00.000Z",
@@ -94,6 +94,7 @@
     "total": 4
   },
   "routes": [],
+  "unreadRoutes": [],
   "calls": [],
   "insights": {
     "mostDepended": [

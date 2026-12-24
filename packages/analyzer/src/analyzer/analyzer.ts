@@ -8,25 +8,28 @@ import {
   type GraphLanguage,
   type GraphRoute,
   type HttpMethod,
+  nodePath,
   readFile,
 } from "../import.js";
 import { InsightBuilder } from "../insight/index.js";
-import { PhpParser, TypescriptParser } from "../language/index.js";
+import { PhpParser, RustParser, TypescriptParser } from "../language/index.js";
 import { CallExtractor, RouteMatcher } from "../match/index.js";
 import type { ParsedFile } from "../model/index.js";
 import { RouteSource, type SourcedRoute } from "../openapi/index.js";
 import {
   type FrameworkPlugin,
   LaravelPlugin,
+  LaravelRustPlugin,
   NestjsPlugin,
   NextjsPlugin,
   type PluginContext,
   TanstackStartPlugin,
 } from "../plugin/index.js";
-import { PhpResolver, SourceProbe, TypescriptResolver } from "../resolve/index.js";
+import { PhpResolver, RustResolver, SourceProbe, TypescriptResolver } from "../resolve/index.js";
 import { RoleClassifier } from "../role/index.js";
-import { FileWalker } from "../walk/index.js";
-import { type RepositoryLayout, RepositoryLayoutReader } from "../workspace/index.js";
+import { FileWalker, Glob } from "../walk/index.js";
+import { EntryFinder, type RepositoryLayout, RepositoryLayoutReader } from "../workspace/index.js";
+import { Inputs } from "./inputs.js";
 
 export interface AnalyzedRepository {
   // As it appears in the document, `owner/name` for a GitHub repository.
@@ -46,6 +49,10 @@ export interface AnalyzeOptions {
   readonly artisan?: boolean;
   // `tree-sitter-php.wasm`, for a bundled host that ships it beside itself.
   readonly phpGrammar?: string;
+  // `tree-sitter-rust.wasm`, the same way.
+  readonly rustGrammar?: string;
+  // How many of the files were read, for whoever waits.
+  readonly progress?: (read: number, total: number) => void;
   readonly version?: string;
   readonly now?: () => Date;
 }
@@ -60,26 +67,17 @@ interface MutableRoute {
   source: GraphRoute["source"];
 }
 
-export const DEFAULT_IGNORE: readonly string[] = Object.freeze([
-  "node_modules",
-  "dist",
-  "build",
-  ".next",
-  ".output",
-  "vendor",
-  "coverage",
-  ".turbo",
-  ".nuxt",
-  ".svelte-kit",
-  "storage",
-  "bootstrap/cache",
-]);
+// The page a handler shows, by its name: `Inertia::render('Posts/Index')`, `route.inertia("/", "Home")`.
+const PAGE =
+  /\b[Ii]nertia(?:::render)?\(\s*['"]([\w/.-]+)['"]|(?:::|\.)inertia\(\s*['"][^'"]*['"]\s*,\s*['"]([\w/.-]+)['"]/g;
+const READ_AT_ONCE = 32;
 
 const PLUGINS: readonly FrameworkPlugin[] = [
   new NestjsPlugin(),
   new NextjsPlugin(),
   new TanstackStartPlugin(),
   new LaravelPlugin(),
+  new LaravelRustPlugin(),
 ];
 
 // Reads one or more repositories and produces the `GraphDocument` a scan uploads. Source is
@@ -90,10 +88,10 @@ export class Analyzer {
   public static async run(options: AnalyzeOptions): Promise<GraphDocument> {
     const started = performance.now();
     const multi = options.repositories.length > 1;
-    const ignore = [...DEFAULT_IGNORE, ...(options.ignore ?? [])];
     const files: GraphFile[] = [];
     const edges = new Map<string, GraphEdge>();
     const unresolved: GraphDocument["unresolved"] = [];
+    const unreadRoutes: GraphDocument["unreadRoutes"] = [];
     const coverage = { resolved: 0, total: 0 };
     const routes: (MutableRoute & { repository: string; prefix?: string })[] = [];
     const frameworks = new Map<string, { id: GraphFramework; repository: string }>();
@@ -103,19 +101,34 @@ export class Analyzer {
 
     for (const repository of options.repositories) {
       const prefix = multi ? `${repository.name.split("/").pop() ?? repository.name}/` : "";
-      const layout = await RepositoryLayoutReader.read(repository.root);
-      const walked = await FileWalker.walk(repository.root, ignore);
+      const inputs = await Inputs.of(repository.root, options.ignore);
+      const walked = inputs.filter((file) =>
+        FileWalker.isSource(nodePath.posix.basename(file.local)),
+      );
+      const locals = new Set(walked.map((file) => file.local));
+      const layout = await RepositoryLayoutReader.read(
+        repository.root,
+        inputs.map((file) => file.local),
+        locals,
+      );
       if (walked.some((file) => file.local.endsWith(".php")))
         await PhpParser.init(options.phpGrammar);
-      const locals = new Set(walked.map((file) => file.local));
+      if (walked.some((file) => file.local.endsWith(".rs")))
+        await RustParser.init(options.rustGrammar);
 
       const parsed = new Map<string, ParsedFile>();
-      for (const walkedFile of walked) {
-        const text = await readFile(walkedFile.absolute, "utf8");
-        parsed.set(
-          walkedFile.local,
-          Analyzer.parse(repository.name, prefix, walkedFile, text, layout),
+      for (let at = 0; at < walked.length; at += READ_AT_ONCE) {
+        const some = walked.slice(at, at + READ_AT_ONCE);
+        // One that went away since the walk is left out, as if it had gone before.
+        const texts = await Promise.all(
+          some.map((file) => readFile(file.absolute, "utf8").catch(() => null)),
         );
+        some.forEach((file, index) => {
+          const text = texts[index];
+          if (typeof text === "string")
+            parsed.set(file.local, Analyzer.parse(repository.name, prefix, file, text, layout));
+        });
+        options.progress?.(Math.min(at + READ_AT_ONCE, walked.length), walked.length);
       }
 
       const tsResolver = new TypescriptResolver(
@@ -125,18 +138,24 @@ export class Analyzer {
         options.tsconfigPath ?? null,
       );
       const phpResolver = new PhpResolver(locals, layout.composers);
+      const rustResolver = new RustResolver(parsed, layout.crates);
       const resolve = (file: ParsedFile, specifier: string) =>
         file.language === "php"
           ? phpResolver.resolve(file.local, specifier)
-          : tsResolver.resolve(file.local, specifier);
+          : file.language === "rust"
+            ? rustResolver.resolve(file.local, specifier)
+            : tsResolver.resolve(file.local, specifier);
       const context: PluginContext = {
         files: parsed,
         resolve: (file, specifier) => {
           const result = resolve(file, specifier);
           return result.kind === "file" ? result.local : null;
         },
+        locate: (file, path) => rustResolver.find(file.local, path),
+        unread: (file, line) => void unreadRoutes.push({ file: prefix + file.local, line }),
       };
 
+      const probe = new SourceProbe(locals);
       const active = (file: ParsedFile) => Analyzer.pluginsFor(file, layout);
       const repositoryRoutes = new Map<
         FrameworkPlugin,
@@ -156,14 +175,30 @@ export class Analyzer {
           RoleClassifier.classify(file.local);
         if (
           plugins.some((plugin) => plugin.isEntry?.(file)) ||
-          ["test", "config", "migration"].includes(file.role)
+          ["test", "config", "migration", "view"].includes(file.role)
         ) {
           entries.add(file.path);
           packageHasEntry.add(file.packageDir);
         }
 
         for (const ref of file.imports) {
-          const result = resolve(file, ref.specifier);
+          if (ref.glob) {
+            for (const local of Analyzer.matching(file.local, ref.specifier, locals))
+              if (local !== file.local)
+                Analyzer.addEdge(edges, {
+                  from: file.path,
+                  to: prefix + local,
+                  kind: "import",
+                  certain: true,
+                  lazy: true,
+                  names: ["*"],
+                });
+            continue;
+          }
+          const inString = ref.implicit === true && ref.lazy === true;
+          const result = inString
+            ? Analyzer.mentioned(file, ref.specifier, probe)
+            : resolve(file, ref.specifier);
           if (result.kind === "external") continue;
           if (!ref.implicit) {
             coverage.total += 1;
@@ -175,8 +210,9 @@ export class Analyzer {
             Analyzer.addEdge(edges, {
               from: file.path,
               to: prefix + result.local,
-              kind: "import",
+              kind: ref.declares ? "declare" : "import",
               certain: result.certain,
+              ...(ref.lazy ? { lazy: true } : {}),
               names: [...ref.names],
             });
           }
@@ -205,13 +241,15 @@ export class Analyzer {
             repositoryRoutes.set(plugin, list);
           }
         }
-        if (file.language !== "php" && Analyzer.dependsOn(file, layout, "react")) {
+        if (
+          (file.language === "typescript" || file.language === "javascript") &&
+          Analyzer.dependsOn(file, layout, "react")
+        ) {
           frameworks.set(`react:${repository.name}`, { id: "react", repository: repository.name });
         }
       }
 
       // Package entry points from `package.json`, mapped to the source files they name.
-      const probe = new SourceProbe(locals);
       for (const info of layout.packages) {
         for (const entry of info.entries) {
           const found = probe.find(
@@ -223,8 +261,42 @@ export class Analyzer {
           }
         }
       }
+      const starts = [
+        ...(await EntryFinder.find(inputs, locals)),
+        ...layout.crates.flatMap((crate) => crate.targets),
+        ...layout.composers.flatMap((composer) => composer.files),
+        // The page for errors is named by no handler, and others by a name put together.
+        ...[...locals].filter((local) => /(^|\/)resources\/js\/[Pp]ages\//.test(local)),
+      ];
+      for (const local of starts) {
+        const file = parsed.get(local);
+        if (!file) continue;
+        entries.add(file.path);
+        packageHasEntry.add(file.packageDir);
+      }
       for (const file of parsed.values())
         if (packageHasEntry.has(file.packageDir)) judged.add(file.path);
+
+      // Inertia's pages, from the handler that shows one.
+      const pages = new Map(
+        [...locals].flatMap((local) => {
+          const name = /(?:^|\/)resources\/js\/[Pp]ages\/(.+)\.[jt]sx?$/.exec(local)?.[1];
+          return name ? [[name.toLowerCase(), local] as const] : [];
+        }),
+      );
+      if (pages.size > 0)
+        for (const file of parsed.values())
+          if (file.language === "php" || file.language === "rust")
+            for (const [, first, second] of file.text.matchAll(PAGE)) {
+              const page = pages.get((first ?? second ?? "").replaceAll(".", "/").toLowerCase());
+              if (page)
+                Analyzer.addEdge(edges, {
+                  from: file.path,
+                  to: prefix + page,
+                  kind: "render",
+                  certain: true,
+                });
+            }
 
       for (const [plugin, list] of repositoryRoutes) {
         plugin.guard?.(
@@ -235,7 +307,7 @@ export class Analyzer {
       }
 
       const backend = [...repositoryRoutes.keys()][0]?.id ?? "other";
-      const openapi = await RouteSource.openapi(repository.root, ignore);
+      const openapi = await RouteSource.openapi(inputs);
       Analyzer.merge(routes, openapi, repository.name, backend, "openapi", context, parsed);
       if (
         options.artisan &&
@@ -338,6 +410,7 @@ export class Analyzer {
       unresolved,
       coverage,
       routes: graphRoutes,
+      unreadRoutes,
       calls,
       insights: InsightBuilder.build(files, edgeList, graphRoutes, entries, judged),
     };
@@ -351,14 +424,19 @@ export class Analyzer {
     layout: RepositoryLayout,
   ): ParsedFile {
     const php = walked.local.endsWith(".php");
+    const rust = walked.local.endsWith(".rs");
     const language: GraphLanguage = php
       ? "php"
-      : /\.[cm]?tsx?$/.test(walked.local)
-        ? "typescript"
-        : "javascript";
+      : rust
+        ? "rust"
+        : /\.[cm]?tsx?$/.test(walked.local)
+          ? "typescript"
+          : "javascript";
     const owner = php
       ? RepositoryLayoutReader.owner(layout.composers, walked.local)
-      : RepositoryLayoutReader.owner(layout.packages, walked.local);
+      : rust
+        ? RepositoryLayoutReader.owner(layout.crates, walked.local)
+        : RepositoryLayoutReader.owner(layout.packages, walked.local);
     const base = {
       path: prefix + walked.local,
       local: walked.local,
@@ -384,6 +462,10 @@ export class Analyzer {
         },
       };
     }
+    if (rust) {
+      const parsed = RustParser.parse(text);
+      return { ...base, imports: parsed.imports, exports: parsed.exports, rust: parsed.rust };
+    }
     const parsed = TypescriptParser.parse(walked.local, text);
     return { ...base, imports: parsed.imports, exports: parsed.exports, typescript: parsed.ast };
   }
@@ -403,6 +485,12 @@ export class Analyzer {
       const root = layout.composers.find((each) => each.dir === "");
       return PLUGINS.filter((plugin) =>
         plugin.composer?.some((name) => composer?.require.has(name) || root?.require.has(name)),
+      );
+    }
+    if (file.language === "rust") {
+      const crate = RepositoryLayoutReader.owner(layout.crates, file.local);
+      return PLUGINS.filter((plugin) =>
+        plugin.cargo?.some((name) => crate?.dependencies.has(name)),
       );
     }
     const owner = RepositoryLayoutReader.owner(layout.packages, file.local);
@@ -458,6 +546,27 @@ export class Analyzer {
     }
   }
 
+  // `./pages/**/*.tsx` from a file, or `/src/pages/*.tsx` from the root of its package.
+  private static matching(from: string, pattern: string, locals: ReadonlySet<string>): string[] {
+    const path = pattern.startsWith("/")
+      ? pattern.slice(1)
+      : nodePath.posix.join(nodePath.posix.dirname(from), pattern);
+    if (pattern.startsWith("!") || path.startsWith("..")) return [];
+    const glob = new Glob(`/${path.replace(/\{[^}]*\}/g, "*")}`);
+    return [...locals].filter((local) => glob.matches(local, false));
+  }
+
+  // A path in a string: from the file, its package or the root. Nothing is wrong when it is none.
+  private static mentioned(file: ParsedFile, path: string, probe: SourceProbe) {
+    for (const dir of [nodePath.posix.dirname(file.local), file.packageDir, ""]) {
+      const local = path.startsWith("/") ? path.slice(1) : nodePath.posix.join(dir, path);
+      if (local.startsWith("..")) continue;
+      const found = probe.exact(local);
+      if (found) return { kind: "file" as const, local: found, certain: false };
+    }
+    return { kind: "external" as const };
+  }
+
   // One edge per pair and kind; a second import of the same file adds its names.
   private static addEdge(edges: Map<string, GraphEdge>, edge: GraphEdge): void {
     const key = `${edge.kind}\u0000${edge.from}\u0000${edge.to}`;
@@ -467,8 +576,11 @@ export class Analyzer {
       return;
     }
     const names = [...new Set([...(held.names ?? []), ...(edge.names ?? [])])].slice(0, 500);
+    const { lazy: _, ...rest } = held;
     edges.set(key, {
-      ...held,
+      ...rest,
+      // Needed at once by one of them is needed at once.
+      ...(held.lazy && edge.lazy ? { lazy: true } : {}),
       certain: held.certain || edge.certain,
       ...(names.length > 0 ? { names } : {}),
     });

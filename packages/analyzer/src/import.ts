@@ -1,5 +1,5 @@
 // Everything this package takes from outside itself, in one place. Node-only: nothing here
-// may reach a browser bundle, which is why the CLI is the analyzer's only host.
+// may reach a browser bundle, which is why its hosts are the CLI and the desktop helper.
 
 // ── node ─────────────────────────────────────────────────────────────────────
 export { execFile } from "node:child_process";
@@ -23,6 +23,8 @@ export {
 } from "@loadbearing/contracts";
 // ── @loadbearing/graph ───────────────────────────────────────────────────────
 export { GraphIndex } from "@loadbearing/graph";
+// ── smol-toml ────────────────────────────────────────────────────────────────
+export { parse as parseToml } from "smol-toml";
 // ── typescript ───────────────────────────────────────────────────────────────
 export { default as ts } from "typescript";
 // ── web-tree-sitter ──────────────────────────────────────────────────────────

@@ -11,6 +11,14 @@ export interface PhpParse {
   readonly exports: readonly string[];
 }
 
+const NAMING = new Set([
+  "base_clause",
+  "class_interface_clause",
+  "named_type",
+  "use_declaration",
+  "attribute",
+]);
+
 // PHP through tree-sitter's WASM grammar: no native build, so it runs the same on a laptop
 // and in a GitHub Actions runner. `init` once per process; parsing is synchronous after.
 export class PhpParser {
@@ -105,6 +113,19 @@ export class PhpParser {
       });
     }
 
+    // A Blade view is a page to this grammar. What it takes from the app has its full name.
+    for (const [full] of text.matchAll(/(?<![\w\\])\\?App(?:\\\w+)+/g)) {
+      const name = PhpParser.trim(full);
+      if (imported.has(name)) continue;
+      imported.add(name);
+      imports.push({
+        specifier: name,
+        names: [name.split("\\").pop() ?? name],
+        line: 1,
+        implicit: true,
+      });
+    }
+
     return { tree, root, namespace, uses, imports, exports };
   }
 
@@ -136,13 +157,14 @@ export class PhpParser {
     return found;
   }
 
-  // The class names in `extends`, `implements`, `new X`, `X::class` and `X::method()`.
+  // Every class name written in the code: `extends`, `new X`, `X::class`, a trait's `use`, types,
+  // attributes. A class of the same namespace is named there with no `use` above.
   private static referencedClasses(root: SyntaxNode): SyntaxNode[] {
     const found: SyntaxNode[] = [];
     const builtin = new Set(["self", "static", "parent"]);
     for (const node of PhpParser.descendants(root)) {
       let target: SyntaxNode | null | undefined = null;
-      if (node.type === "base_clause" || node.type === "class_interface_clause") {
+      if (NAMING.has(node.type)) {
         for (const child of node.namedChildren)
           if (child && (child.type === "name" || child.type === "qualified_name"))
             found.push(child);
@@ -154,7 +176,8 @@ export class PhpParser {
         );
       if (
         node.type === "class_constant_access_expression" ||
-        node.type === "scoped_call_expression"
+        node.type === "scoped_call_expression" ||
+        node.type === "scoped_property_access_expression"
       ) {
         target = node.namedChild(0);
         if (target && target.type !== "name" && target.type !== "qualified_name") target = null;

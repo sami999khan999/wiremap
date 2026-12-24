@@ -107,13 +107,13 @@ describe("Analyzer on Laravel", () => {
     const doc = await analyze("laravel");
 
     expect(routesOf(doc)).toEqual([
+      "GET / routes/web.php:5 []",
       "GET /api/users app/Http/Controllers/UserController.php:9 []",
       "POST /api/users app/Http/Controllers/UserController.php:14 [auth:sanctum]",
       "GET /api/posts app/Http/Controllers/PostController.php:9 [auth:sanctum]",
       "POST /api/posts app/Http/Controllers/PostController.php:19 [auth:sanctum]",
       "GET /api/posts/:id app/Http/Controllers/PostController.php:14 [auth:sanctum]",
       "DELETE /api/admin/users/:user app/Http/Controllers/UserController.php:19 [auth,can:admin]",
-      "GET / routes/web.php:5 []",
     ]);
     expect(doc.edges).toContainEqual({
       from: "app/Models/User.php",

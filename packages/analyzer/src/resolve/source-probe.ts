@@ -13,6 +13,10 @@ export class SourceProbe {
 
   public constructor(private readonly files: ReadonlySet<string>) {}
 
+  public exact(path: string): string | null {
+    return this.files.has(path) ? path : null;
+  }
+
   public find(base: string): string | null {
     const clean = base.replace(/\/+$/, "").replace(/^\.\//, "");
     if (this.files.has(clean)) return clean;

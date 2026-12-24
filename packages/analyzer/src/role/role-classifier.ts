@@ -4,20 +4,23 @@ import type { FileRole } from "../import.js";
 // rule that matches wins, so the specific ones come before the folder-wide ones.
 const RULES: readonly (readonly [RegExp, FileRole])[] = [
   [
-    /(\.|-|_)(test|spec|e2e)\.[cm]?[jt]sx?$|(^|\/)(__tests__|tests?|e2e|cypress|playwright)\/|Test\.php$/,
+    /(\.|-|_)(test|spec|e2e)\.[cm]?[jt]sx?$|(^|\/)(__tests__|tests?|e2e|cypress|playwright)\/|Test\.php$|(^|\/)tests\.rs$/,
     "test",
   ],
   [/(^|\/)(database\/)?migrations?\//, "migration"],
   [/\.blade\.php$|(^|\/)resources\/views\//, "view"],
   [
-    /(^|\/)[^/]*\.config\.[cm]?[jt]s$|(^|\/)config\/[^/]+\.(php|[cm]?[jt]s)$|(^|\/)(vite|next|nuxt|tailwind|postcss|babel|jest|vitest|eslint|webpack|rollup)\.config/,
+    /(^|\/)[^/]*\.config\.[cm]?[jt]s$|(^|\/)config\/[^/]+\.(php|rs|[cm]?[jt]s)$|(^|\/)(vite|next|nuxt|tailwind|postcss|babel|jest|vitest|eslint|webpack|rollup)\.config/,
     "config",
   ],
   [
     /\.d\.ts$|(\.|-)types?\.[cm]?ts$|[a-z]Types?\.[cm]?ts$|(^|\/)(types|typings|interfaces)\//,
     "types",
   ],
-  [/\.controller\.[cm]?[jt]s$|(^|\/)Http\/Controllers\//, "controller"],
+  [
+    /\.controller\.[cm]?[jt]s$|(^|\/)Http\/Controllers\/|(^|\/)http\/handlers\/.+\.rs$/,
+    "controller",
+  ],
   [/\.resolver\.[cm]?[jt]s$/, "resolver"],
   [/\.gateway\.[cm]?[jt]s$/, "gateway"],
   [/\.repository\.[cm]?[jt]s$|(^|\/)Repositories\//, "repository"],
@@ -37,8 +40,8 @@ const RULES: readonly (readonly [RegExp, FileRole])[] = [
   [/(^|\/)Http\/Requests\//, "request"],
   [/(^|\/)Jobs\/|\.job\.[cm]?[jt]s$|(^|\/)jobs\//, "job"],
   [/(^|\/)(Events|Listeners)\/|\.event\.[cm]?[jt]s$|(^|\/)events\//, "event"],
-  [/(^|\/)Policies\/|\.policy\.[cm]?[jt]s$/, "policy"],
-  [/(^|\/)routes\/[^/]+\.php$/, "route"],
+  [/(^|\/)(Policies|policies)\/|\.policy\.[cm]?[jt]s$/, "policy"],
+  [/(^|\/)routes\/.+\.(php|rs)$/, "route"],
   [/(^|\/)hooks?\/|(^|\/)use[A-Z][\w-]*\.[cm]?[jt]sx?$/, "hook"],
   [/(^|\/)(utils?|lib|libs|helpers?|shared)\//, "utility"],
   [/\.[jt]sx$|(^|\/)components?\//, "component"],

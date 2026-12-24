@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "meta": {
     "analyzer": "test",
     "generatedAt": "2026-10-03T00:00:00.000Z",
@@ -176,6 +176,16 @@
   },
   "routes": [
     {
+      "id": "GET /",
+      "method": "GET",
+      "path": "/",
+      "file": "routes/web.php",
+      "line": 5,
+      "framework": "laravel",
+      "guards": [],
+      "source": "static"
+    },
+    {
       "id": "GET /api/users",
       "method": "GET",
       "path": "/api/users",
@@ -245,18 +255,9 @@
         "can:admin"
       ],
       "source": "static"
-    },
-    {
-      "id": "GET /",
-      "method": "GET",
-      "path": "/",
-      "file": "routes/web.php",
-      "line": 5,
-      "framework": "laravel",
-      "guards": [],
-      "source": "static"
     }
   ],
+  "unreadRoutes": [],
   "calls": [],
   "insights": {
     "mostDepended": [
@@ -287,8 +288,8 @@
     ],
     "unusedExports": [],
     "unguardedRoutes": [
-      "GET /api/users",
-      "GET /"
+      "GET /",
+      "GET /api/users"
     ]
   }
 }

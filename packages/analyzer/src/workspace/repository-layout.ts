@@ -1,4 +1,5 @@
 import { nodePath, parseYaml, readdir, readFile } from "../import.js";
+import { CargoReader, type CrateInfo } from "./cargo.js";
 
 // One `package.json` in the repository: its folder (`""` at the root), the names it depends
 // on, and the files it declares as entry points.
@@ -14,11 +15,14 @@ export interface ComposerInfo {
   readonly dir: string;
   readonly psr4: readonly (readonly [prefix: string, dir: string])[];
   readonly require: ReadonlySet<string>;
+  // `autoload.files`: read on every request, whoever uses what is in them.
+  readonly files: readonly string[];
 }
 
 export interface RepositoryLayout {
   readonly packages: readonly PackageInfo[];
   readonly composers: readonly ComposerInfo[];
+  readonly crates: readonly CrateInfo[];
 }
 
 type Json = Record<string, unknown>;
@@ -28,7 +32,18 @@ type Json = Record<string, unknown>;
 export class RepositoryLayoutReader {
   private constructor() {}
 
-  public static async read(root: string): Promise<RepositoryLayout> {
+  // `manifests` are the package files the walk came by. Those that no workspace names, such as
+  // `backend/composer.json`, are packages of their own; only a workspace's go by name in imports.
+  public static async read(
+    root: string,
+    manifests: readonly string[] = [],
+    files: ReadonlySet<string> = new Set(),
+  ): Promise<RepositoryLayout> {
+    const others = (name: string, known: readonly { readonly dir: string }[]) =>
+      manifests
+        .filter((path) => nodePath.posix.basename(path) === name)
+        .map((path) => (path.includes("/") ? nodePath.posix.dirname(path) : ""))
+        .filter((dir) => !known.some((each) => each.dir === dir));
     const rootPackage = await RepositoryLayoutReader.json(nodePath.join(root, "package.json"));
     const patterns = new Set<string>();
     const workspaces = rootPackage?.workspaces;
@@ -80,7 +95,21 @@ export class RepositoryLayoutReader {
         }
       }
     }
-    return { packages, composers };
+    for (const dir of others("package.json", packages)) {
+      const json = await RepositoryLayoutReader.json(nodePath.join(root, dir, "package.json"));
+      if (json) packages.push({ ...RepositoryLayoutReader.packageInfo(dir, json), name: null });
+    }
+    for (const dir of others("composer.json", composers)) {
+      const json = await RepositoryLayoutReader.json(nodePath.join(root, dir, "composer.json"));
+      if (json) composers.push(RepositoryLayoutReader.composerInfo(dir, json));
+    }
+    const crates: CrateInfo[] = [];
+    for (const dir of others("Cargo.toml", [])) {
+      const text = await readFile(nodePath.join(root, dir, "Cargo.toml"), "utf8").catch(() => "");
+      const crate = CargoReader.read(dir, text, files);
+      if (crate) crates.push(crate);
+    }
+    return { packages, composers, crates };
   }
 
   // The package a file belongs to: the deepest folder that holds it.
@@ -133,6 +162,14 @@ export class RepositoryLayoutReader {
         }
       }
     }
+    const files = ["autoload", "autoload-dev"].flatMap((field) => {
+      const list = (json[field] as Json | undefined)?.files;
+      return Array.isArray(list)
+        ? list
+            .filter((each) => typeof each === "string")
+            .map((each) => nodePath.posix.join(dir, each))
+        : [];
+    });
     const require = new Set<string>();
     for (const field of ["require", "require-dev"]) {
       const block = json[field];
@@ -140,7 +177,7 @@ export class RepositoryLayoutReader {
         for (const name of Object.keys(block)) require.add(name);
     }
     // Longest prefix first, so `App\Http\` wins over `App\`.
-    return { dir, psr4: psr4.toSorted((a, b) => b[0].length - a[0].length), require };
+    return { dir, psr4: psr4.toSorted((a, b) => b[0].length - a[0].length), require, files };
   }
 
   // `packages/*` and `apps/**`: one level, or every folder below that holds a package file.

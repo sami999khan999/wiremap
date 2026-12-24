@@ -1,1 +1,1 @@
-export type { ImportRef, ParsedFile, SourceFile } from "./source-file.js";
+export type { ImportRef, ParsedFile, RustFile, RustUse, SourceFile } from "./source-file.js";

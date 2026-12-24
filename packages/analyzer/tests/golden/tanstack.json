@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "meta": {
     "analyzer": "test",
     "generatedAt": "2026-10-03T00:00:00.000Z",
@@ -39,6 +39,16 @@
       "loc": 2,
       "exports": [
         "authMiddleware"
+      ]
+    },
+    {
+      "path": "src/routeTree.gen.ts",
+      "repository": "acme/tanstack",
+      "language": "typescript",
+      "role": "source",
+      "loc": 7,
+      "exports": [
+        "routeTree"
       ]
     },
     {
@@ -90,37 +100,9 @@
       "exports": [
         "Route"
       ]
-    },
-    {
-      "path": "src/routeTree.gen.ts",
-      "repository": "acme/tanstack",
-      "language": "typescript",
-      "role": "source",
-      "loc": 7,
-      "exports": [
-        "routeTree"
-      ]
     }
   ],
   "edges": [
-    {
-      "from": "src/router.tsx",
-      "to": "src/routeTree.gen.ts",
-      "kind": "import",
-      "certain": true,
-      "names": [
-        "routeTree"
-      ]
-    },
-    {
-      "from": "src/routes/api/users.ts",
-      "to": "src/auth.ts",
-      "kind": "import",
-      "certain": true,
-      "names": [
-        "authMiddleware"
-      ]
-    },
     {
       "from": "src/routeTree.gen.ts",
       "to": "src/routes/__root.tsx",
@@ -155,6 +137,24 @@
       "certain": true,
       "names": [
         "Route"
+      ]
+    },
+    {
+      "from": "src/router.tsx",
+      "to": "src/routeTree.gen.ts",
+      "kind": "import",
+      "certain": true,
+      "names": [
+        "routeTree"
+      ]
+    },
+    {
+      "from": "src/routes/api/users.ts",
+      "to": "src/auth.ts",
+      "kind": "import",
+      "certain": true,
+      "names": [
+        "authMiddleware"
       ]
     },
     {
@@ -215,6 +215,7 @@
       "source": "static"
     }
   ],
+  "unreadRoutes": [],
   "calls": [
     {
       "file": "src/routes/index.tsx",

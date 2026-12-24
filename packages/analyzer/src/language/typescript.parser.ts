@@ -1,6 +1,9 @@
 import { ts } from "../import.js";
 import type { ImportRef } from "../model/index.js";
 
+const SOURCE = /\.[cm]?[jt]sx?$/;
+const PATH = /^[\w@.$/-]{1,200}\.[cm]?[jt]sx?$/;
+
 export interface TypescriptParse {
   readonly ast: ts.SourceFile;
   readonly imports: readonly ImportRef[];
@@ -24,10 +27,22 @@ export class TypescriptParser {
     const exports = new Set<string>();
     const lineOf = (node: ts.Node) =>
       ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
-    const add = (specifier: ts.Expression | undefined, names: string[], node: ts.Node) => {
-      if (specifier && ts.isStringLiteralLike(specifier)) {
-        imports.push({ specifier: specifier.text, names, line: lineOf(node) });
-      }
+    const taken = new Set<ts.Node>();
+    const add = (
+      specifier: ts.Expression | undefined,
+      names: string[],
+      node: ts.Node,
+      more: Partial<ImportRef> = {},
+    ) => {
+      if (!specifier || !ts.isStringLiteralLike(specifier) || taken.has(specifier)) return;
+      taken.add(specifier);
+      // `./worker.ts?worker` and `./code.js?raw` are the file, however the bundler hands it over.
+      imports.push({
+        specifier: specifier.text.replace(/\?[\w&=-]*$/, ""),
+        names,
+        line: lineOf(node),
+        ...more,
+      });
     };
 
     for (const statement of ast.statements) {
@@ -36,6 +51,7 @@ export class TypescriptParser {
           statement.moduleSpecifier,
           TypescriptParser.importedNames(statement.importClause),
           statement,
+          TypescriptParser.onlyTypes(statement.importClause) ? { lazy: true } : {},
         );
       } else if (ts.isExportDeclaration(statement)) {
         const clause = statement.exportClause;
@@ -44,7 +60,12 @@ export class TypescriptParser {
             clause && ts.isNamedExports(clause)
               ? clause.elements.map((element) => (element.propertyName ?? element.name).text)
               : ["*"];
-          add(statement.moduleSpecifier, names, statement);
+          add(
+            statement.moduleSpecifier,
+            names,
+            statement,
+            statement.isTypeOnly ? { lazy: true } : {},
+          );
         }
         if (clause && ts.isNamedExports(clause))
           for (const element of clause.elements) exports.add(element.name.text);
@@ -67,13 +88,45 @@ export class TypescriptParser {
       if (ts.isCallExpression(node) && node.arguments.length >= 1) {
         const isImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
         const isRequire = ts.isIdentifier(node.expression) && node.expression.text === "require";
-        if (isImport || isRequire) add(node.arguments[0], ["*"], node);
+        if (isImport || isRequire)
+          add(node.arguments[0], ["*"], node, isImport ? { lazy: true } : {});
+        const callee = node.expression.getText(ast);
+        if (callee === "import.meta.glob" || callee === "import.meta.globEager") {
+          const first = node.arguments[0] as ts.Expression;
+          for (const each of ts.isArrayLiteralExpression(first) ? first.elements : [first])
+            add(each, ["*"], node, { glob: true, implicit: true, lazy: true });
+        }
       }
+      // `new URL("./worker.js", import.meta.url)`: how a bundler is told about a file.
+      if (
+        ts.isNewExpression(node) &&
+        node.arguments?.[1]?.getText(ast).includes("import.meta.url") &&
+        ts.isStringLiteralLike(node.arguments[0] as ts.Expression) &&
+        SOURCE.test((node.arguments[0] as ts.StringLiteralLike).text)
+      )
+        add(node.arguments[0], ["*"], node, { lazy: true });
+      // A path in a string, as a config names an entry or a script starts another: a guess.
+      if (ts.isStringLiteralLike(node) && !taken.has(node) && PATH.test(node.text))
+        add(node, ["*"], node, { implicit: true, lazy: true });
       ts.forEachChild(node, visit);
     };
     visit(ast);
 
     return { ast, imports, exports: [...exports] };
+  }
+
+  // `import type …`, or only types between the braces.
+  private static onlyTypes(clause: ts.ImportClause | undefined): boolean {
+    if (!clause) return false;
+    if (clause.isTypeOnly) return true;
+    const bindings = clause.namedBindings;
+    return (
+      !clause.name &&
+      !!bindings &&
+      ts.isNamedImports(bindings) &&
+      bindings.elements.length > 0 &&
+      bindings.elements.every((element) => element.isTypeOnly)
+    );
   }
 
   private static importedNames(clause: ts.ImportClause | undefined): string[] {

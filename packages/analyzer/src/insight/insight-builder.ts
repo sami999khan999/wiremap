@@ -26,6 +26,11 @@ export class InsightBuilder {
       files,
       edges: edges.filter((edge) => edge.kind === "import"),
     });
+    // What isn't needed for a file to load can't hold it up in a circle.
+    const loads = GraphIndex.from({
+      files,
+      edges: edges.filter((edge) => edge.kind === "import" && !edge.lazy),
+    });
     const reach = GraphIndex.from({ files, edges });
     const role = new Map(files.map((file) => [file.path, file.role]));
     const unusedFiles = reach
@@ -36,7 +41,7 @@ export class InsightBuilder {
       mostDepended: imports
         .mostDepended(10)
         .map((entry) => ({ path: entry.path, dependents: entry.dependents })),
-      cycles: imports
+      cycles: loads
         .cycles()
         .slice(0, 1_000)
         .map((cycle) => [...cycle].slice(0, 500)),
@@ -44,7 +49,12 @@ export class InsightBuilder {
       unusedExports: reach
         .unusedExports(
           files.filter(
-            (file) => judged.has(file.path) && !unused.has(file.path) && !CONSUMED.has(file.role),
+            (file) =>
+              // Rust's own compiler says which of its items nobody uses.
+              file.language !== "rust" &&
+              judged.has(file.path) &&
+              !unused.has(file.path) &&
+              !CONSUMED.has(file.role),
           ),
           entries,
         )

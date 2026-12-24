@@ -23,6 +23,13 @@ export interface PluginContext {
   readonly files: ReadonlyMap<string, ParsedFile>;
   // An import specifier or class name from `file`, to the local path it resolves to.
   resolve(file: ParsedFile, specifier: string): string | null;
+  // A Rust path to the file and the function in it.
+  locate(
+    file: ParsedFile,
+    path: string,
+  ): { readonly local: string; readonly item: string | null } | null;
+  // A route that is there and can't be read: the page says how many.
+  unread(file: ParsedFile, line: number): void;
 }
 
 // One framework's knowledge: which files are which role, which are entry points, the routes
@@ -32,6 +39,7 @@ export interface FrameworkPlugin {
   // Turns on for a package that depends on one of these, or a composer project requiring one.
   readonly npm?: readonly string[];
   readonly composer?: readonly string[];
+  readonly cargo?: readonly string[];
   classify?(file: ParsedFile): FileRole | null;
   isEntry?(file: ParsedFile): boolean;
   routes?(file: ParsedFile, context: PluginContext): readonly FoundRoute[];

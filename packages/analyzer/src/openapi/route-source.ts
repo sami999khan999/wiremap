@@ -1,6 +1,7 @@
 import { execFile, type HttpMethod, nodePath, parseYaml, promisify, readFile } from "../import.js";
 import { RoutePath } from "../plugin/index.js";
-import { FileWalker } from "../walk/index.js";
+import type { WalkedFile } from "../walk/index.js";
+import { SPEC } from "./spec.js";
 
 export interface SourcedRoute {
   readonly method: HttpMethod;
@@ -12,7 +13,6 @@ export interface SourcedRoute {
   readonly action?: { readonly className: string; readonly method: string };
 }
 
-const SPEC = /^(openapi|swagger)\.(json|ya?ml)$/i;
 const VERBS: readonly HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"];
 const run = promisify(execFile);
 
@@ -21,9 +21,9 @@ const run = promisify(execFile);
 export class RouteSource {
   private constructor() {}
 
-  public static async openapi(root: string, ignore: readonly string[]): Promise<SourcedRoute[]> {
+  public static async openapi(files: readonly WalkedFile[]): Promise<SourcedRoute[]> {
     const routes: SourcedRoute[] = [];
-    for (const file of await FileWalker.find(root, ignore, (name) => SPEC.test(name))) {
+    for (const file of files.filter((each) => SPEC.test(nodePath.posix.basename(each.local)))) {
       const text = await readFile(file.absolute, "utf8").catch(() => "");
       const spec = RouteSource.parse(text, file.local.endsWith(".json"));
       for (const [path, operations] of Object.entries(spec?.paths ?? {})) {

@@ -51,6 +51,9 @@ export class TypescriptResolver {
     if (workspace) return workspace;
 
     const config = this.configFor(from);
+    const aliased = ALIAS.test(specifier) || config.aliases.some((alias) => alias.test(specifier));
+    // A package's name: looking for it in `node_modules` takes long and leads to no file here.
+    if (!relative && !aliased && !config.options.baseUrl) return { kind: "external" };
     const resolved = ts.resolveModuleName(
       specifier,
       nodePath.join(this.root, from),
@@ -69,9 +72,7 @@ export class TypescriptResolver {
         return found ? { kind: "file", local: found, certain: true } : { kind: "outside" };
       }
     }
-    const internal =
-      relative || ALIAS.test(specifier) || config.aliases.some((alias) => alias.test(specifier));
-    return internal ? { kind: "unresolved" } : { kind: "external" };
+    return relative || aliased ? { kind: "unresolved" } : { kind: "external" };
   }
 
   // `@acme/ui` or `@acme/ui/button`, to the package's source. A `dist/` entry is mapped back
