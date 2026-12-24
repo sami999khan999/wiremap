@@ -4,6 +4,7 @@ import type { apikey } from "./en/apikey.js";
 import type { ask } from "./en/ask.js";
 import type { auth } from "./en/auth.js";
 import type { common } from "./en/common.js";
+import type { desktop } from "./en/desktop.js";
 import type { doc } from "./en/doc.js";
 import type { document } from "./en/document.js";
 import type { email } from "./en/email.js";
@@ -42,6 +43,7 @@ interface NamespaceShape {
   readonly graph: typeof graph;
   readonly ask: typeof ask;
   readonly webhook: typeof webhook;
+  readonly desktop: typeof desktop;
   readonly error: typeof error;
   readonly email: typeof email;
 }
@@ -68,7 +70,8 @@ export type ClientNamespace =
   | "scan"
   | "graph"
   | "ask"
-  | "webhook";
+  | "webhook"
+  | "desktop";
 // Never reachable from a client catalog — only `SERVER_CATALOG` carries a loader for it.
 export type ServerNamespace = "email";
 export type Namespace = ClientNamespace | ServerNamespace;
@@ -113,4 +116,5 @@ export const CLIENT_NAMESPACES: readonly ClientNamespace[] = [
   "graph",
   "ask",
   "webhook",
+  "desktop",
 ];

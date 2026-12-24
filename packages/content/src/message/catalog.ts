@@ -32,5 +32,6 @@ export const CLIENT_CATALOG: Readonly<
     graph: async () => (await import("./en/graph.js")).graph,
     ask: async () => (await import("./en/ask.js")).ask,
     webhook: async () => (await import("./en/webhook.js")).webhook,
+    desktop: async () => (await import("./en/desktop.js")).desktop,
   },
 };
