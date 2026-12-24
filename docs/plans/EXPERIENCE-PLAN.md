@@ -16,7 +16,9 @@ source: owner request 2026-12-24 ("improve the ui … make the diagram performan
 > - [~] Part 3. The code reader. Rust, Laravel Rust and the fixes are in, and so is version 2 of
 >   the graph. Left: the explorer's names, legend and lines for the new kinds, the analyzer's docs,
 >   cycles in Compare without `lazy` edges, and a check against real projects.
-> - [ ] Part 4. The desktop app
+> - [~] Part 4. The desktop app. The Linux app opens local folders offline, with the map and
+>   insights ([`apps/desktop`](../../apps/desktop/docs/index.md)). Left: Compare, opening a file in the
+>   editor, signing in to a server, Windows, the AppImage and rpm, and `desktop.yml`.
 
 ## Context
 
@@ -34,7 +36,7 @@ Wiremap (`~/code/wiremap`) shows how a codebase is wired. It works, but three th
 | Desktop app | Local folders with no account, and signing in to a wiremap server. Windows and Linux, DevFlow's stack (Tauri 2) |
 | Code reader | Rust, Laravel Rust and the fixes made in DevFlow go back into wiremap |
 
-**What stays as it is:** the violet theme and the other themes, the twelve colours, Inter and JetBrains Mono, the sidebar and page layouts, and all features.
+**What stays as it is:** the theme (its primary went from violet to steel blue on 2026-12-24) and the other themes, the twelve colours, Inter and JetBrains Mono, the sidebar and page layouts, and all features.
 
 ## Part 1. The diagram
 

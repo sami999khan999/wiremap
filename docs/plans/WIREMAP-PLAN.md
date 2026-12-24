@@ -110,8 +110,8 @@ recorded in `docs/infra/free-tier.md` (`WM1.9`).
     is encrypted with AES-256-GCM through a new `SecretCipher` port (`SECRET_ENCRYPTION_KEY`).
     Live file contents are fetched through the GitHub App when needed, never stored, and cached in
     Redis for at most 10 minutes.
-16. **Colour stays the twelve.** A new `wiremap` theme matches the screenshot (near-black, violet
-    primary) and becomes the default. Role dots are a fixed set of six tones derived with
+16. **Colour stays the twelve.** A new `wiremap` theme matches the screenshot (near-black; its
+    primary was violet, and is steel blue since 2026-12-24) and becomes the default. Role dots are a fixed set of six tones derived with
     `color-mix` from the twelve. Nothing gets a hex.
 17. **Out of scope** (the owner marked these "later"): billing and the usage dashboard, GitLab and
     Bitbucket, SAML, Python, Go and Java parsers, and Express and FastAPI plugins. Each one has a
