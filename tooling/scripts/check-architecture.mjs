@@ -791,9 +791,9 @@ const PATH_PLACEHOLDER = /[{}*<>]|\.\.\.|…|\$\{/;
 
 // Real, and deliberately not on disk.
 const PATH_EXEMPT = [
-  // Both are named only as things that do not exist: the desktop shell doc 30
+  // Named only as things that do not exist: the signed-in half of the desktop shell doc 30
   // describes, and the Nest app `src/server/` would move to "if NestJS ever arrives".
-  /^apps\/desktop/,
+  /^apps\/desktop\/src\/(config|token-provider|messages|route)/,
   /^apps\/api/,
   // A generated artefact, present only after a build.
   /^apps\/web\/src\/route-tree\.gen\.ts$/,

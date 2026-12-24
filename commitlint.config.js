@@ -33,6 +33,7 @@ export default {
         "vscode",
         "action",
         "desktop",
+        "site",
         "tooling",
         "infra",
         "docs",

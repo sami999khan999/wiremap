@@ -13,6 +13,9 @@ export default tseslint.config(
       "**/dist/**",
       "**/.output/**",
       "**/migrations/**",
+      "**/.wrangler/**",
+      // What the desktop app compiles and packs: Rust output, and a built CLI.
+      "apps/desktop/src-tauri/**",
       // Build configs at a package root — outside every tsconfig `include`, so a
       // type-aware rule fails to parse them. Scoped to one directory below the workspace
       // root rather than "**/*.config.ts": that wider glob also swallowed
@@ -153,7 +156,7 @@ export default tseslint.config(
 
   // ── email copy is server-only: it exists for apps/worker's digests ──
   {
-    files: ["packages/{ui,query}/src/**/*.{ts,tsx}", "apps/web/src/**/*.{ts,tsx}"],
+    files: ["packages/{ui,query}/src/**/*.{ts,tsx}", "apps/{web,desktop}/src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

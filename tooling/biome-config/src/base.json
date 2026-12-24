@@ -12,7 +12,8 @@
       "!**/.output",
       "!**/migrations",
       "!packages/analyzer/tests/fixture",
-      "!packages/analyzer/tests/golden"
+      "!packages/analyzer/tests/golden",
+      "!apps/site/public/demo"
     ]
   },
   "formatter": {
@@ -87,7 +88,9 @@
         "packages/asset/**",
         "packages/graph/**",
         "packages/diagram/**",
-        "apps/web/src/**"
+        "apps/web/src/**",
+        "apps/desktop/src/**",
+        "apps/site/src/**"
       ],
       "linter": {
         "rules": {
