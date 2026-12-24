@@ -1,16 +1,18 @@
 import { z } from "../import.js";
 
-// Bumped on any change a version-1 reader would misread. A reader refuses what it does not
-// know rather than guessing; the analyzer and the explorer ship from one commit.
-export const GRAPH_VERSION = 1 as const;
+// What a scan writes. Bumped on any change an older reader would misread.
+export const GRAPH_VERSION = 2 as const;
+// What a reader takes: a scan stored before the last bump still opens. Any other is refused.
+export const GRAPH_VERSIONS = [1, GRAPH_VERSION] as const;
 
-export const GRAPH_LANGUAGES = ["typescript", "javascript", "php"] as const;
+export const GRAPH_LANGUAGES = ["typescript", "javascript", "php", "rust"] as const;
 // `other` is a route an OpenAPI file declares in a repository with no framework detected.
 export const GRAPH_FRAMEWORKS = [
   "nextjs",
   "tanstack-start",
   "nestjs",
   "laravel",
+  "laravel-rust",
   "react",
   "other",
 ] as const;
@@ -50,9 +52,18 @@ export const FILE_ROLES = [
   "source",
 ] as const;
 
-// `import` is a module reference; `inject` a constructor dependency a container resolves;
-// `api` a frontend call reaching a backend route's handler file.
-export const EDGE_KINDS = ["import", "inject", "api"] as const;
+export const EDGE_KINDS = [
+  // A module reference.
+  "import",
+  // A constructor dependency a container resolves.
+  "inject",
+  // A frontend call reaching a backend route's handler file.
+  "api",
+  // Rust's `mod x;`: it reaches a file, and does not say the file is used.
+  "declare",
+  // A handler and the page it shows.
+  "render",
+] as const;
 
 export const HTTP_METHODS = [
   "GET",
@@ -88,6 +99,8 @@ const edge = z.object({
   kind: z.enum(EDGE_KINDS),
   // False when the target was inferred: a template URL, a prefix match, a guessed alias.
   certain: z.boolean(),
+  // Not needed for the file to load: types only, `import()`, a path in a string. Never a cycle.
+  lazy: z.boolean().optional(),
   // The names imported, `*` for a namespace or side-effect import. Unused exports read it.
   names: z.array(z.string().max(200)).max(500).optional(),
 });
@@ -128,7 +141,7 @@ export class GraphContract {
   public static readonly call = call;
 
   public static readonly document = z.object({
-    version: z.literal(GRAPH_VERSION),
+    version: z.literal(GRAPH_VERSIONS),
     meta: z.object({
       analyzer: z.string().max(50),
       generatedAt: z.iso.datetime(),
@@ -160,6 +173,11 @@ export class GraphContract {
       total: z.number().int().nonnegative(),
     }),
     routes: z.array(route).max(MANY),
+    // Where a route is declared in a way that cannot be read. Absent in version 1.
+    unreadRoutes: z
+      .array(z.object({ file: path, line: z.number().int().positive() }))
+      .max(MANY)
+      .optional(),
     calls: z.array(call).max(MANY),
     insights: z.object({
       mostDepended: z

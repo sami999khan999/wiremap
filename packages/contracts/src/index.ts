@@ -114,6 +114,7 @@ export {
   GRAPH_FRAMEWORKS,
   GRAPH_LANGUAGES,
   GRAPH_VERSION,
+  GRAPH_VERSIONS,
   type GraphCall,
   GraphContract,
   type GraphDocument,

@@ -67,9 +67,13 @@ describe("GraphContract.document", () => {
     expect(GraphContract.document.parse(minimal()).files).toHaveLength(2);
   });
 
+  it("takes a scan stored before the last version", () => {
+    expect(GraphContract.document.safeParse({ ...minimal(), version: 1 }).success).toBe(true);
+  });
+
   it("refuses another version, an unknown role and an empty repository list", () => {
     const parse = (doc: unknown) => GraphContract.document.safeParse(doc).success;
-    expect(parse({ ...minimal(), version: 2 })).toBe(false);
+    expect(parse({ ...minimal(), version: 3 })).toBe(false);
     const doc = minimal();
     expect(parse({ ...doc, files: [{ ...doc.files[0], role: "wizard" }] })).toBe(false);
     expect(parse({ ...doc, meta: { ...doc.meta, repositories: [] } })).toBe(false);
