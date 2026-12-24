@@ -59,7 +59,13 @@ export class DiagramMinimap {
     const right = clamp(fit.x + ((size.width - view.x) / view.k) * fit.scale, 1, fit.width - 1);
     const bottom = clamp(fit.y + ((size.height - view.y) / view.k) * fit.scale, 1, fit.height - 1);
     context.beginPath();
-    context.roundRect(left, top, Math.max(4, right - left), Math.max(4, bottom - top), 4);
+    context.roundRect(
+      left,
+      top,
+      Math.max(4, right - left),
+      Math.max(4, bottom - top),
+      Math.min(4, colors.radius),
+    );
     context.fillStyle = colors.soft;
     context.fill();
     context.lineWidth = 1.5;

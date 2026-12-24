@@ -624,7 +624,7 @@ export class DiagramBoard implements DiagramGrip {
   private outline(card: number): void {
     const height = this.model.cards[card]?.height ?? 0;
     const [x, y] = this.cornerOf(card);
-    this.context.roundRect(x, y, Diagram.WIDTH, height, Diagram.RADIUS);
+    this.context.roundRect(x, y, Diagram.WIDTH, height, this.colors.radius);
   }
 
   // The full name over what is pointed at, when it is too small or too long to be read in it.
@@ -647,7 +647,7 @@ export class DiagramBoard implements DiagramGrip {
     const above = top * view.k + view.y - 34;
     const y = above > 6 ? above : bottom * view.k + view.y + 8;
     context.beginPath();
-    context.roundRect(left, y, width, 28, 6);
+    context.roundRect(left, y, width, 28, Math.min(6, colors.radius));
     context.fillStyle = colors.surface;
     context.fill();
     context.lineWidth = 1;

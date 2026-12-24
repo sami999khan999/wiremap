@@ -29,6 +29,8 @@ export interface DiagramColors {
   readonly tones: Readonly<Record<DiagramTone, string>>;
   readonly sans: string;
   readonly mono: string;
+  // How round a card is, from the theme. Smaller parts are never rounder than their card.
+  readonly radius: number;
 }
 
 export interface DiagramScene {
@@ -236,7 +238,7 @@ export class DiagramPainter {
     };
 
     // On the page's colour first: a card that steps back still hides the lines under it.
-    box(0, Diagram.RADIUS);
+    box(0, colors.radius);
     context.globalAlpha = 1;
     context.fillStyle = colors.page;
     context.fill();
@@ -245,17 +247,17 @@ export class DiagramPainter {
       context.fillStyle = colors.border;
       context.globalAlpha = 0.55;
       context.beginPath();
-      context.roundRect(0.5, 1.5, Diagram.WIDTH - 1, card.height, Diagram.RADIUS);
+      context.roundRect(0.5, 1.5, Diagram.WIDTH - 1, card.height, colors.radius);
       context.fill();
       context.globalAlpha = 1;
-      box(0, Diagram.RADIUS);
+      box(0, colors.radius);
     }
     context.fillStyle = colors.surface;
     context.fill();
     if (card.rows.length > 0) {
       context.fillStyle = colors.muted;
       context.beginPath();
-      context.roundRect(0, 0, Diagram.WIDTH, Diagram.HEAD, [Diagram.RADIUS, Diagram.RADIUS, 0, 0]);
+      context.roundRect(0, 0, Diagram.WIDTH, Diagram.HEAD, [colors.radius, colors.radius, 0, 0]);
       context.globalAlpha = strength * 0.55;
       context.fill();
       context.globalAlpha = strength;
@@ -274,7 +276,7 @@ export class DiagramPainter {
       : state === DiagramEmphasis.LINKED
         ? colors.linked
         : colors.border;
-    box(0.5, Diagram.RADIUS - 0.5);
+    box(0.5, colors.radius - 0.5);
     if (card.rows.length > 0) {
       context.moveTo(0, Diagram.HEAD);
       context.lineTo(Diagram.WIDTH, Diagram.HEAD);
@@ -283,7 +285,7 @@ export class DiagramPainter {
     if (picked) {
       context.lineWidth = Math.max(4, 4 / scale);
       context.globalAlpha = 0.22;
-      box(-context.lineWidth / 2 - 0.5, Diagram.RADIUS + context.lineWidth / 2);
+      box(-context.lineWidth / 2 - 0.5, colors.radius + context.lineWidth / 2);
       context.stroke();
     }
     context.globalAlpha = 1;
@@ -347,7 +349,7 @@ export class DiagramPainter {
     }
     if (card.tone) {
       end -= 14;
-      this.square(context, end, y, colors.tones[card.tone]);
+      this.square(context, end, y, colors.tones[card.tone], colors.radius);
     }
     this.write(context, card.facts, EDGE, y, end - EDGE - 10, colors.fgMuted);
   }
@@ -390,7 +392,7 @@ export class DiagramPainter {
         context.fillRect(EDGE + 18, y - bar / 2, long, bar);
       }
       context.globalAlpha = alpha * (detail < BLOCK ? 0.7 : 1);
-      this.square(context, EDGE, y, colors.tones[row.tone]);
+      this.square(context, EDGE, y, colors.tones[row.tone], colors.radius);
       if (words > 0) this.row(context, row, y, state, colors, alpha * words);
     }
     context.globalAlpha = strength;
@@ -413,7 +415,7 @@ export class DiagramPainter {
     if (row.badge) {
       const wide = this.measure(context, row.badge) + 10;
       end -= wide + 6;
-      this.tag(context, end, y, wide, colors.caution);
+      this.tag(context, end, y, wide, colors.caution, colors.radius);
       context.fillStyle = colors.fg;
       context.fillText(row.badge, end + 5, y + 0.5);
     }
@@ -439,17 +441,30 @@ export class DiagramPainter {
     return rest;
   }
 
-  private square(context: DiagramContext, x: number, y: number, color: string): void {
+  private square(
+    context: DiagramContext,
+    x: number,
+    y: number,
+    color: string,
+    radius: number,
+  ): void {
     context.fillStyle = color;
     context.beginPath();
-    context.roundRect(x, y - 4.5, 9, 9, 2);
+    context.roundRect(x, y - 4.5, 9, 9, Math.min(2, radius));
     context.fill();
   }
 
-  private tag(context: DiagramContext, x: number, y: number, wide: number, color: string): void {
+  private tag(
+    context: DiagramContext,
+    x: number,
+    y: number,
+    wide: number,
+    color: string,
+    radius: number,
+  ): void {
     context.fillStyle = color;
     context.beginPath();
-    context.roundRect(x, y - 9, wide, 18, 4);
+    context.roundRect(x, y - 9, wide, 18, Math.min(4, radius));
     context.fill();
   }
 
@@ -468,7 +483,7 @@ export class DiagramPainter {
   ): number {
     const wide = this.chipWidth(context, mark, colors);
     const left = right - wide;
-    this.tag(context, left, y, wide, colors.chip);
+    this.tag(context, left, y, wide, colors.chip, colors.radius);
     this.icon(context, mark.pinned ? PIN : COMMENT, left + 4, y - 6, 12, colors.fg);
     if (mark.count > 0) {
       context.fillStyle = colors.fg;

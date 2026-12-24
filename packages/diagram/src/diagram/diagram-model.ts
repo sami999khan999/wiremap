@@ -83,7 +83,6 @@ export class Diagram {
   public static readonly HEAD = 78;
   public static readonly ROW = 30;
   public static readonly FOOT = 8;
-  public static readonly RADIUS = 12;
   public static readonly EMPTY: DiagramModel = Object.freeze({
     cards: [],
     ties: [],

@@ -29,6 +29,8 @@ export class DiagramPalette {
     const tones = Object.fromEntries(
       Object.entries(TONES).map(([tone, color]) => [tone, read(color)]),
     ) as Record<DiagramTone, string>;
+    // Through the element, because the token is in rem and a canvas takes pixels.
+    probe.style.borderRadius = "var(--radius-lg)";
     const colors: DiagramColors = {
       page: read("var(--bg)"),
       surface: read("var(--surface)"),
@@ -45,6 +47,7 @@ export class DiagramPalette {
       tones,
       sans: style.getPropertyValue("--font-sans").trim() || "sans-serif",
       mono: style.getPropertyValue("--font-mono").trim() || "monospace",
+      radius: Number.parseFloat(style.borderTopLeftRadius) || 0,
     };
     probe.remove();
     return colors;
