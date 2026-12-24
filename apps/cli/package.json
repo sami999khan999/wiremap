@@ -31,6 +31,7 @@
     "@types/node": "catalog:",
     "rimraf": "catalog:",
     "tree-sitter-php": "catalog:",
+    "tree-sitter-rust": "catalog:",
     "tsup": "catalog:",
     "tsx": "catalog:",
     "vitest": "catalog:"

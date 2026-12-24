@@ -32,7 +32,9 @@
   "dependencies": {
     "@loadbearing/contracts": "workspace:*",
     "@loadbearing/graph": "workspace:*",
+    "smol-toml": "catalog:",
     "tree-sitter-php": "catalog:",
+    "tree-sitter-rust": "catalog:",
     "typescript": "catalog:",
     "web-tree-sitter": "catalog:",
     "yaml": "catalog:"
