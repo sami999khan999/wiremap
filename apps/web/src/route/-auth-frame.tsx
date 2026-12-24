@@ -57,7 +57,7 @@ function ExampleGraph() {
             <circle cx="2" cy="2" r="1" fill="var(--border)" opacity="0.6" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#graph-dots)" rx="8" />
+        <rect width="100%" height="100%" fill="url(#graph-dots)" />
 
         <g opacity="0.5">
           <rect
@@ -65,7 +65,6 @@ function ExampleGraph() {
             y="55"
             width="170"
             height="275"
-            rx="8"
             fill="color-mix(in oklch, var(--surface) 40%, transparent)"
             stroke="var(--border)"
             strokeDasharray="3 3"
@@ -79,7 +78,6 @@ function ExampleGraph() {
             y="10"
             width="170"
             height="340"
-            rx="8"
             fill="color-mix(in oklch, var(--surface) 40%, transparent)"
             stroke="var(--border)"
             strokeDasharray="3 3"
@@ -93,7 +91,6 @@ function ExampleGraph() {
             y="150"
             width="170"
             height="225"
-            rx="8"
             fill="color-mix(in oklch, var(--surface) 40%, transparent)"
             stroke="var(--border)"
             strokeDasharray="3 3"
@@ -142,12 +139,11 @@ function ExampleGraph() {
             y="70"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
           />
-          <rect x="32" y="82" width="6" height="6" rx="1.5" fill="var(--primary)" />
+          <rect x="32" y="82" width="6" height="6" fill="var(--primary)" />
           <text
             x="44"
             y="88"
@@ -163,7 +159,6 @@ function ExampleGraph() {
             y="99"
             width="30"
             height="15"
-            rx="3"
             fill="color-mix(in oklch, var(--primary) 15%, var(--surface))"
           />
           <text
@@ -188,12 +183,11 @@ function ExampleGraph() {
             y="260"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
           />
-          <rect x="32" y="272" width="6" height="6" rx="1.5" fill="var(--primary)" />
+          <rect x="32" y="272" width="6" height="6" fill="var(--primary)" />
           <text
             x="44"
             y="278"
@@ -209,7 +203,6 @@ function ExampleGraph() {
             y="289"
             width="30"
             height="15"
-            rx="3"
             fill="color-mix(in oklch, var(--primary) 15%, var(--surface))"
           />
           <text
@@ -234,12 +227,11 @@ function ExampleGraph() {
             y="20"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
           />
-          <rect x="217" y="32" width="6" height="6" rx="1.5" fill="var(--warning)" />
+          <rect x="217" y="32" width="6" height="6" fill="var(--warning)" />
           <text
             x="229"
             y="38"
@@ -261,7 +253,6 @@ function ExampleGraph() {
             y="150"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
@@ -271,7 +262,6 @@ function ExampleGraph() {
             y="162"
             width="6"
             height="6"
-            rx="1.5"
             fill="color-mix(in oklch, var(--danger) 60%, var(--primary))"
           />
           <text
@@ -295,7 +285,6 @@ function ExampleGraph() {
             y="280"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
@@ -305,7 +294,6 @@ function ExampleGraph() {
             y="292"
             width="6"
             height="6"
-            rx="1.5"
             fill="color-mix(in oklch, var(--danger) 60%, var(--primary))"
           />
           <text
@@ -329,7 +317,6 @@ function ExampleGraph() {
             y="175"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
@@ -339,7 +326,6 @@ function ExampleGraph() {
             y="187"
             width="6"
             height="6"
-            rx="1.5"
             fill="color-mix(in oklch, var(--success) 50%, var(--primary))"
           />
           <text
@@ -363,7 +349,6 @@ function ExampleGraph() {
             y="310"
             width="150"
             height="56"
-            rx="6"
             fill="var(--surface)"
             stroke="var(--border)"
             strokeWidth="1"
@@ -373,7 +358,6 @@ function ExampleGraph() {
             y="322"
             width="6"
             height="6"
-            rx="1.5"
             fill="color-mix(in oklch, var(--success) 50%, var(--primary))"
           />
           <text
@@ -481,7 +465,7 @@ export function AuthFrame({ title, subtitle, badge, children }: AuthFrameProps) 
           <div className="relative overflow-hidden rounded-xl border border-border bg-surface shadow-2xl p-6 sm:p-7 flex flex-col gap-5">
             <div className="flex flex-col gap-1.5 pb-2 border-b border-border/60">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-fg-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-fg-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                   {badge ?? "SECURE ACCESS"}
                 </span>

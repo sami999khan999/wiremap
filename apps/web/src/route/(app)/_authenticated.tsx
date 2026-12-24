@@ -218,7 +218,7 @@ function UnifiedMenu({
             <Avatar
               name={user.name || user.email}
               size="sm"
-              className="rounded-full ring-1 ring-border shrink-0"
+              className="ring-1 ring-border shrink-0"
             />
             <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
               <span className="ui-cut text-sm font-semibold text-fg">
@@ -239,7 +239,7 @@ function UnifiedMenu({
             <Avatar
               name={user.name || user.email}
               size="sm"
-              className="rounded-full ring-1 ring-border shrink-0"
+              className="ring-1 ring-border shrink-0"
             />
             <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
               <span className="ui-cut text-sm font-semibold text-fg">

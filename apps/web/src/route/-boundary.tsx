@@ -65,7 +65,7 @@ function Stopped({
         {t("brand.name")}
       </Link>
       <div className="flex w-full flex-col items-center gap-5 rounded-lg border border-border bg-surface p-8 text-center shadow-sm">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-muted">
+        <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-border bg-muted">
           <Icon name={icon} size={28} className="text-primary" />
         </div>
         <div className="flex flex-col gap-1.5">

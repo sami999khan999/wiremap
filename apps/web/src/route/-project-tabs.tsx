@@ -70,7 +70,7 @@ export function ProjectTabs({
         <span
           aria-hidden="true"
           style={marker.style}
-          className="ui-marker bottom-0 h-0.5 rounded-full bg-primary"
+          className="ui-marker bottom-0 h-0.5 bg-primary"
         />
       </div>
     </nav>

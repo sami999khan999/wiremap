@@ -65,7 +65,7 @@ function ProductShowcase() {
       <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-border min-h-[420px] bg-bg">
         <div className="hidden md:flex md:col-span-3 flex-col justify-between p-3.5 bg-surface/50 text-xs">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-1.5 rounded border border-border bg-muted/60 px-2 py-1 text-fg-muted">
+            <div className="flex items-center gap-1.5 rounded-sm border border-border bg-muted/60 px-2 py-1 text-fg-muted">
               <Icon name="search" size={13} />
               <span className="font-mono text-[11px]">Filter files...</span>
               <span className="ml-auto font-mono text-[10px] text-fg-muted">⌘K</span>
@@ -77,7 +77,7 @@ function ProductShowcase() {
               </span>
               <div className="flex flex-col gap-0.5">
                 <span className="text-fg-muted">▾ src/routes</span>
-                <div className="flex items-center gap-1.5 rounded bg-primary/10 px-2 py-1 text-primary font-medium border-l-2 border-primary">
+                <div className="flex items-center gap-1.5 rounded-sm bg-primary/10 px-2 py-1 text-primary font-medium border-l-2 border-primary">
                   <RoleDot tone="primary" />
                   <span>auth.controller.ts</span>
                 </div>
@@ -152,7 +152,6 @@ function ProductShowcase() {
                   y="35"
                   width="135"
                   height="180"
-                  rx="6"
                   fill="color-mix(in oklch, var(--surface) 40%, transparent)"
                   stroke="var(--border)"
                   strokeDasharray="3 3"
@@ -172,7 +171,6 @@ function ProductShowcase() {
                   y="10"
                   width="135"
                   height="235"
-                  rx="6"
                   fill="color-mix(in oklch, var(--surface) 40%, transparent)"
                   stroke="var(--border)"
                   strokeDasharray="3 3"
@@ -192,7 +190,6 @@ function ProductShowcase() {
                   y="105"
                   width="135"
                   height="150"
-                  rx="6"
                   fill="color-mix(in oklch, var(--surface) 40%, transparent)"
                   stroke="var(--border)"
                   strokeDasharray="3 3"
@@ -256,12 +253,11 @@ function ProductShowcase() {
                   y="46"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--primary)"
                   strokeWidth="1.5"
                 />
-                <rect x="23" y="55" width="5" height="5" rx="1" fill="var(--primary)" />
+                <rect x="23" y="55" width="5" height="5" fill="var(--primary)" />
                 <text
                   x="32"
                   y="60"
@@ -289,12 +285,11 @@ function ProductShowcase() {
                   y="165"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
                 />
-                <rect x="23" y="174" width="5" height="5" rx="1" fill="var(--primary)" />
+                <rect x="23" y="174" width="5" height="5" fill="var(--primary)" />
                 <text
                   x="32"
                   y="179"
@@ -322,12 +317,11 @@ function ProductShowcase() {
                   y="15"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
                 />
-                <rect x="178" y="24" width="5" height="5" rx="1" fill="var(--warning)" />
+                <rect x="178" y="24" width="5" height="5" fill="var(--warning)" />
                 <text
                   x="187"
                   y="29"
@@ -355,7 +349,6 @@ function ProductShowcase() {
                   y="105"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
@@ -365,7 +358,6 @@ function ProductShowcase() {
                   y="114"
                   width="5"
                   height="5"
-                  rx="1"
                   fill="color-mix(in oklch, var(--danger) 60%, var(--primary))"
                 />
                 <text
@@ -395,7 +387,6 @@ function ProductShowcase() {
                   y="185"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
@@ -405,7 +396,6 @@ function ProductShowcase() {
                   y="194"
                   width="5"
                   height="5"
-                  rx="1"
                   fill="color-mix(in oklch, var(--danger) 60%, var(--primary))"
                 />
                 <text
@@ -435,7 +425,6 @@ function ProductShowcase() {
                   y="125"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
@@ -445,7 +434,6 @@ function ProductShowcase() {
                   y="134"
                   width="5"
                   height="5"
-                  rx="1"
                   fill="color-mix(in oklch, var(--success) 50%, var(--primary))"
                 />
                 <text
@@ -475,7 +463,6 @@ function ProductShowcase() {
                   y="215"
                   width="115"
                   height="42"
-                  rx="5"
                   fill="var(--surface)"
                   stroke="var(--border)"
                   strokeWidth="1"
@@ -485,7 +472,6 @@ function ProductShowcase() {
                   y="224"
                   width="5"
                   height="5"
-                  rx="1"
                   fill="color-mix(in oklch, var(--success) 50%, var(--primary))"
                 />
                 <text
@@ -522,14 +508,14 @@ function ProductShowcase() {
             <span className="text-[10px] uppercase font-semibold text-fg-muted tracking-wider">
               Exposed Routes
             </span>
-            <div className="flex flex-col gap-1 rounded border border-border bg-muted/30 p-2">
+            <div className="flex flex-col gap-1 rounded-sm border border-border bg-muted/30 p-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-primary">POST /api/auth/sign-in</span>
                 <span className="text-[10px] text-fg-muted">line 24</span>
               </div>
               <span className="text-[10px] text-fg-muted">guard: session.guard.ts</span>
             </div>
-            <div className="flex flex-col gap-1 rounded border border-border bg-muted/30 p-2">
+            <div className="flex flex-col gap-1 rounded-sm border border-border bg-muted/30 p-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-primary">POST /api/auth/sign-up</span>
                 <span className="text-[10px] text-fg-muted">line 56</span>
@@ -549,7 +535,7 @@ function ProductShowcase() {
             </div>
           </div>
 
-          <div className="mt-auto rounded border border-border bg-surface p-2.5 shadow-xs">
+          <div className="mt-auto rounded-sm border border-border bg-surface p-2.5 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] text-fg-muted">Architecture Safety</span>
               <StatusBadge tone="success">verified safe</StatusBadge>
@@ -606,7 +592,7 @@ function Home() {
               </span>
               <span>{common("brand.name")}</span>
             </Link>
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-fg-muted">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-sm border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-fg-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               AST engine live
             </span>
@@ -640,7 +626,7 @@ function Home() {
             <span className="font-mono text-xs text-fg">AI graph grounded</span>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-fg-muted shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-sm border border-border bg-surface px-3 py-1 font-mono text-xs text-fg-muted shadow-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             <span>Repository architecture &amp; graph intelligence</span>
           </div>
