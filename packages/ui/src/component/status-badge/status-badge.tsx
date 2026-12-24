@@ -33,7 +33,7 @@ export function StatusBadge({ tone = "neutral", children, className }: StatusBad
       className={cn(
         "ui-status-badge",
         `ui-status-badge--${tone}`,
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2 py-1 font-medium text-fg text-xs leading-tight",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-transparent px-2 py-1 font-medium text-fg text-xs leading-tight",
         TONE[tone],
         className,
       )}

@@ -87,8 +87,8 @@ before authoring a theme:
 
 ## Wiremap's theme
 
-`wiremap` is the default: near-black neutrals carrying a trace of hue 285, and a violet primary
-(hue 292), lighter in dark mode and darker in light mode so the primary clears AA on both. It holds
+`wiremap` is the default: near-black neutrals carrying a trace of hue 255, and a steel blue primary
+(hue 250), lighter in dark mode and darker in light mode so the primary clears AA on both. It holds
 the `:root` seed. The kit's six stay selectable.
 
 ## Adding a theme

@@ -61,7 +61,7 @@ export function ThemeToggle({
       }}
       className={cn(
         "ui-theme-toggle inline-flex gap-1 border border-border bg-surface p-1",
-        variant === "labels" ? "rounded-md" : "rounded-full",
+        "rounded-md",
         className,
       )}
     >
@@ -75,7 +75,7 @@ export function ThemeToggle({
             "ui-theme-toggle__option inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg data-checked:bg-muted data-checked:text-fg data-disabled:cursor-not-allowed data-disabled:opacity-40 data-disabled:hover:text-fg-muted",
             variant === "labels"
               ? "h-(--control-height-sm) rounded-sm px-2 text-xs"
-              : "size-(--control-height-sm) rounded-full",
+              : "size-(--control-height-sm) rounded-sm",
           )}
         >
           {variant === "labels" ? labelOf(key) : <Icon name={icon} size={16} />}

@@ -14,7 +14,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <BaseAvatar.Root
       className={cn(
-        "ui-avatar inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-primary font-medium text-primary-fg",
+        "ui-avatar inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-md bg-primary font-medium text-primary-fg",
         size === "sm" ? "size-6 text-xs" : "size-8 text-sm",
         className,
       )}

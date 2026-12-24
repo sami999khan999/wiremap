@@ -24,7 +24,7 @@ export function RoleDot({ tone, className }: RoleDotProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "ui-role-dot inline-block size-2.5 shrink-0 rounded-[2px]",
+        "ui-role-dot inline-block size-2.5 shrink-0 rounded-[min(2px,var(--radius-sm))]",
         TONES[tone],
         className,
       )}

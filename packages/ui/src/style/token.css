@@ -77,14 +77,18 @@
 
 /* Shape. One border width for the whole system: a control that draws a 2px edge next to
    a 1px one reads as a rendering bug rather than as emphasis. The radii are Tailwind's
-   `rounded-*` scale, reset first so no default survives beside them. */
+   `rounded-*` scale, reset first so no default survives beside them.
+
+   Corners are square, in every app. The four steps stay so a shape can still be told from
+   a plain box and softened here in one place; the painted map reads --radius-lg too.
+   --radius-full is for what is a circle by nature: a spinner, an unread dot. */
 
 @theme static {
   --radius-*: initial;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
   --radius-full: 9999px;
 }
 
