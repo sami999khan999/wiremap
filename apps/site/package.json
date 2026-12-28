@@ -10,7 +10,7 @@
     "preview": "pnpm run build && wrangler dev",
     "db:local": "wrangler d1 migrations apply wiremap-site --local",
     "db:remote": "wrangler d1 migrations apply wiremap-site --remote",
-    "app:upload": "node upload-app.mjs",
+    "app:release": "node release-app.mjs",
     "deploy": "pnpm run build && wrangler deploy",
     "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json",
     "test": "vitest run",

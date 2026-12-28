@@ -24,27 +24,17 @@ describe("DownloadRouter", () => {
     expect(ran).toEqual([]);
   });
 
-  it("hands the file over under its name, and counts it", async () => {
+  it("sends the rest on to the file on GitHub, and counts it", async () => {
     const { response, ran } = await ask("deb", left);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-disposition")).toContain("Wiremap_1.2.3_amd64.deb");
-    expect(response.headers.get("content-length")).toBe("10");
-    expect(await response.text()).toBe("0123456789");
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(
+      "https://github.com/sami999khan999/wiremap/releases/download/desktop-v1.2.3/Wiremap_1.2.3_amd64.deb",
+    );
     expect(ran[0]?.values).toEqual(["deb", "1.2.3"]);
   });
 
-  it("goes on with a broken-off download without counting it twice", async () => {
-    const { response, ran } = await ask("deb", { ...left, range: "bytes=4-" });
-    expect(response.status).toBe(206);
-    expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
-    expect(await response.text()).toBe("456789");
-    expect(ran).toEqual([]);
-  });
-
-  it("does not count a bot, and says when a file is missing", async () => {
+  it("does not count a bot, and has no file for macOS", async () => {
     expect((await ask("deb", { ...left, "user-agent": "Googlebot" })).ran).toEqual([]);
-    expect((await ask("tar", left)).response.status).toBe(503);
-    expect((await ask("windows", left)).response.status).toBe(503);
     expect((await ask("macos", left)).response.headers.get("location")).toContain("/#download");
   });
 });

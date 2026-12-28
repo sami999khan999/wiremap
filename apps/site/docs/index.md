@@ -11,11 +11,13 @@ in wiremap's own theme from `packages/ui`. The Worker answers the rest:
 | Path | What |
 | --- | --- |
 | `/api/email` | Saves the email a download asks for, and sets the `wm_email` cookie |
-| `/download/windows`, `/download/deb`, `/download/tar` | The file from the private R2 bucket. Without the cookie: back to the page, which asks |
+| `/download/windows`, `/download/deb`, `/download/tar` | Counts it, then redirects to the file on GitHub Releases. Without the cookie: back to the page, which asks |
 | `/stats` | Download counts and the emails. Any user name, and the `STATS_PASSWORD` secret |
 
-**Everything is on Cloudflare:** the page and Worker, the emails and counts in D1 (`wiremap-site`),
-the app's files in R2 (`wiremap-downloads`).
+**The app's files are on GitHub**, in the release tagged `desktop-v<version>`. The tag is not `v<version>`,
+because that publishes the Docker image. The page, the Worker, and the emails and counts in D1
+(`wiremap-site`) are on Cloudflare. The files are public, so the email form asks but can't enforce:
+anyone can download from the release page without it, and that download isn't counted at `/stats`.
 
 **The live map is the app's own**, `GraphExplorer`, over `public/demo/graph.json`: a small Next.js
 shop that `build-sample.mjs` writes to a temporary folder and reads with the CLI (build
@@ -32,10 +34,10 @@ is hidden.
 1. Raise `version` in `apps/desktop/package.json`.
 2. `pnpm --filter @loadbearing/desktop app:build:windows`, then `app:build` and `app:pack`. The
    first needs `cargo-xwin` and `makensis` on the PATH; see the desktop app's own page.
-3. `pnpm --filter @loadbearing/site app:upload`.
+3. `pnpm --filter @loadbearing/site app:release`.
 4. Set `VERSION` in `wrangler.toml`, then `pnpm --filter @loadbearing/site run deploy`.
 
-The upload comes before the deploy: the page offers a version the moment it is live. Build on the
+The release comes before the deploy: the page offers a version the moment it is live. Build on the
 oldest system the page promises. The app needs the C library it was built against or newer, and
 a build that asks for more than 2.39 no longer runs on Ubuntu 24.04.
 

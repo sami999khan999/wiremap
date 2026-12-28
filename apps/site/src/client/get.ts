@@ -26,7 +26,7 @@ const CHOICES: Readonly<Record<string, Choice>> = {
     about: "Tell us your email, and the download starts.",
     send: "Download",
     next: IN_FOLDER,
-    command: `tar xzf Wiremap-${__VERSION__}-linux-x64.tar.gz && ./Wiremap-${__VERSION__}-linux-x64/install.sh`,
+    command: `tar xf Wiremap-${__VERSION__}-linux-x64.tar.xz && ./Wiremap-${__VERSION__}-linux-x64/install.sh`,
   },
   windows: {
     title: "Download for Windows",
