@@ -24,13 +24,30 @@ describe("DownloadRouter", () => {
     expect(ran).toEqual([]);
   });
 
-  it("sends the rest on to the file on GitHub, and counts it", async () => {
+  it("hands the file over under its name, and counts it", async () => {
     const { response, ran } = await ask("deb", left);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-disposition")).toContain("Wiremap_1.2.3_amd64.deb");
+    expect(response.headers.get("content-length")).toBe("10");
+    expect(await response.text()).toBe("0123456789");
+    expect(ran[0]?.values).toEqual(["deb", "1.2.3"]);
+  });
+
+  it("goes on with a broken-off download without counting it twice", async () => {
+    const { response, ran } = await ask("deb", { ...left, range: "bytes=4-" });
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
+    expect(await response.text()).toBe("456789");
+    expect(ran).toEqual([]);
+  });
+
+  it("sends a file the bucket lacks on to its copy on GitHub, and counts it", async () => {
+    const { response, ran } = await ask("windows", left);
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe(
-      "https://github.com/sami999khan999/wiremap/releases/download/desktop-v1.2.3/Wiremap_1.2.3_amd64.deb",
+      "https://github.com/sami999khan999/wiremap/releases/download/desktop-v1.2.3/Wiremap_1.2.3_x64-setup.exe",
     );
-    expect(ran[0]?.values).toEqual(["deb", "1.2.3"]);
+    expect(ran[0]?.values).toEqual(["windows", "1.2.3"]);
   });
 
   it("does not count a bot, and has no file for macOS", async () => {

@@ -11,7 +11,7 @@ not_found_handling = "404-page"
 run_worker_first = ["/api/*", "/download/*", "/stats", "/stats/*"]
 
 [vars]
-# The release on offer. `pnpm run app:release` puts its files on GitHub first.
+# The release on offer. `pnpm run app:release` puts its files in R2 and on GitHub first.
 VERSION = "0.1.1"
 
 # Download counts and the emails people leave (migrations/). Seen at /stats.
@@ -19,6 +19,11 @@ VERSION = "0.1.1"
 binding = "DB"
 database_name = "wiremap-site"
 database_id = "9600f4a1-18c7-4280-bbc1-eeacb94f5464"
+
+# The app's files, by version. Private: only /download/* reads it. GitHub has the same files.
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "wiremap-downloads"
 
 [[ratelimits]]
 name = "LIMIT"

@@ -2,6 +2,7 @@
 export interface Env {
   readonly ASSETS: Fetcher;
   readonly DB: D1Database;
+  readonly FILES: R2Bucket;
   readonly LIMIT: RateLimit;
   readonly VERSION: string;
   // Opens /stats. Unset, nobody can.

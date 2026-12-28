@@ -11,13 +11,14 @@ in wiremap's own theme from `packages/ui`. The Worker answers the rest:
 | Path | What |
 | --- | --- |
 | `/api/email` | Saves the email a download asks for, and sets the `wm_email` cookie |
-| `/download/windows`, `/download/deb`, `/download/tar` | Counts it, then redirects to the file on GitHub Releases. Without the cookie: back to the page, which asks |
+| `/download/windows`, `/download/deb`, `/download/tar` | Counts it, then sends the file from R2, or redirects to the copy on GitHub when R2 has none. Without the cookie: back to the page, which asks |
 | `/stats` | Download counts and the emails. Any user name, and the `STATS_PASSWORD` secret |
 
-**The app's files are on GitHub**, in the release tagged `desktop-v<version>`. The tag is not `v<version>`,
-because that publishes the Docker image. The page, the Worker, and the emails and counts in D1
-(`wiremap-site`) are on Cloudflare. The files are public, so the email form asks but can't enforce:
-anyone can download from the release page without it, and that download isn't counted at `/stats`.
+**The app's files are kept twice.** Downloads come from the private R2 bucket `wiremap-downloads`, under
+`<version>/`. The same files are in the GitHub release tagged `desktop-v<version>`, not `v<version>`,
+because that publishes the Docker image. `app:release` writes both, and older versions stay. The
+release is public, so the email form asks but can't enforce, and `/stats` misses downloads made there.
+The page, the Worker, and the emails and counts in D1 (`wiremap-site`) are on Cloudflare too.
 
 **The live map is the app's own**, `GraphExplorer`, over `public/demo/graph.json`: a small Next.js
 shop that `build-sample.mjs` writes to a temporary folder and reads with the CLI (build
