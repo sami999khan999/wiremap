@@ -43,21 +43,21 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(out, name), { recursive: true });
 await cp(join(bundles, "deb", built.name, "data/usr"), join(out, name, "usr"), { recursive: true });
 await writeFile(join(out, name, "install.sh"), INSTALL, { mode: 0o755 });
+// The x86 filter and the larger window take a megabyte off what `-9` gives. Any xz unpacks it.
+const XZ = "xz --x86 --lzma2=preset=9e,dict=64MiB";
 const run = (command, args, options) => {
   const done = spawnSync(command, args, { stdio: "inherit", ...options });
   if (done.status !== 0) throw new Error(`${command} failed`);
 };
-run(
-  "tar",
-  ["--owner=0", "--group=0", "--numeric-owner", "-I", "xz -9", "-cf", `${name}.tar.xz`, name],
-  { cwd: out },
-);
+run("tar", ["--owner=0", "--group=0", "--numeric-owner", "-I", XZ, "-cf", `${name}.tar.xz`, name], {
+  cwd: out,
+});
 console.log(join(out, `${name}.tar.xz`));
 
 // dpkg reads the three members in this order, so the archive is written whole, not updated.
 const parts = join(bundles, "deb", built.name);
 const deb = `${parts}.deb`;
-run("sh", ["-c", "gzip -dc data.tar.gz | xz -9 > data.tar.xz"], { cwd: parts });
+run("sh", ["-c", `gzip -dc data.tar.gz | ${XZ} > data.tar.xz`], { cwd: parts });
 await rm(`${deb}.new`, { force: true });
 run("ar", ["rcD", `${deb}.new`, "debian-binary", "control.tar.gz", "data.tar.xz"], { cwd: parts });
 await rm(join(parts, "data.tar.xz"));
