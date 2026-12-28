@@ -57,6 +57,8 @@ await mkdir(out, { recursive: true });
 const program = join(out, windows ? "node.exe" : "node");
 await copyFile(join(cache, name, node), program);
 await chmod(program, 0o755);
+// Node.js ships with 18 MB of debug symbols, which nothing here reads.
+if (!windows) execFileSync("strip", [program]);
 await copyFile(join(cache, name, "LICENSE"), join(out, "node-LICENSE.txt"));
 await writeFile(join(out, "package.json"), '{ "type": "module" }\n');
 for (const each of ["index.js", "tree-sitter-php.wasm", "tree-sitter-rust.wasm"])

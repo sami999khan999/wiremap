@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The built app as a tar.gz, for a distribution that takes no deb: the same files, and an
-// `install.sh` that puts them under `~/.local`. Run it after `app:build`.
+// The built app as a tar.xz, for a distribution that takes no deb, with an `install.sh`. Then the
+// deb again with xz: Tauri only writes gzip, which is a third larger. Run it after `app:build`.
 const here = dirname(fileURLToPath(import.meta.url));
 const bundles = join(here, "src-tauri/target/release/bundle");
 const { version } = JSON.parse(await readFile(join(here, "package.json"), "utf8"));
@@ -43,10 +43,28 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(out, name), { recursive: true });
 await cp(join(bundles, "deb", built.name, "data/usr"), join(out, name, "usr"), { recursive: true });
 await writeFile(join(out, name, "install.sh"), INSTALL, { mode: 0o755 });
-const packed = spawnSync(
+const run = (command, args, options) => {
+  const done = spawnSync(command, args, { stdio: "inherit", ...options });
+  if (done.status !== 0) throw new Error(`${command} failed`);
+};
+run(
   "tar",
-  ["--owner=0", "--group=0", "--numeric-owner", "-czf", `${name}.tar.gz`, name],
-  { cwd: out, stdio: "inherit" },
+  ["--owner=0", "--group=0", "--numeric-owner", "-I", "xz -9", "-cf", `${name}.tar.xz`, name],
+  { cwd: out },
 );
-if (packed.status !== 0) throw new Error("tar failed");
-console.log(join(out, `${name}.tar.gz`));
+console.log(join(out, `${name}.tar.xz`));
+
+// dpkg reads the three members in this order, so the archive is written whole, not updated.
+const parts = join(bundles, "deb", built.name);
+const deb = `${parts}.deb`;
+run("sh", ["-c", "gzip -dc data.tar.gz | xz -9 > data.tar.xz"], { cwd: parts });
+await rm(`${deb}.new`, { force: true });
+run("ar", ["rcD", `${deb}.new`, "debian-binary", "control.tar.gz", "data.tar.xz"], { cwd: parts });
+await rm(join(parts, "data.tar.xz"));
+await rename(`${deb}.new`, deb);
+console.log(deb);
+
+// Only the latest build is kept.
+for (const each of await readdir(join(bundles, "deb")))
+  if (/^Wiremap_.*_amd64(\.deb)?$/.test(each) && !each.startsWith(built.name))
+    await rm(join(bundles, "deb", each), { recursive: true });
