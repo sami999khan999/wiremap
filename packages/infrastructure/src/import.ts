@@ -265,6 +265,7 @@ export {
   type DomainEventName,
   type DomainId,
   type GoalId,
+  GRAPH_VERSIONS,
   GraphContract,
   type GraphDocument,
   type GraphViewId,

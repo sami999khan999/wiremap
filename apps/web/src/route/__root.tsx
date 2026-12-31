@@ -41,6 +41,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       isPlatformOrganization: context.session.isPlatformOrganization,
       googleEnabled: context.session.googleEnabled,
       githubEnabled: context.session.githubEnabled,
+      emailVerificationRequired: context.session.emailVerificationRequired,
       flags: context.session.flags,
       appearanceSnapshot: context.appearance.current,
     };

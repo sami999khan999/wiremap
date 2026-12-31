@@ -59,7 +59,7 @@ export class AuthFactory {
 
       emailAndPassword: {
         enabled: true,
-        requireEmailVerification: false,
+        requireEmailVerification: config.requireEmailVerification,
         revokeSessionsOnPasswordReset: true,
         sendResetPassword: async ({ user, url }) =>
           mailer.sendPasswordReset(AuthFactory.recipient(user), url),
@@ -69,11 +69,12 @@ export class AuthFactory {
         resetPasswordTokenExpiresIn: 3600,
       },
 
-      // Paired with requireEmailVerification.
+      // With the flag on, sign-in needs this mail. With it off nothing is sent, and the
+      // address stays unverified, so no invitation or domain can be claimed with it.
       emailVerification: {
         sendVerificationEmail: async ({ user, url }) =>
           mailer.sendVerification(AuthFactory.recipient(user), url),
-        sendOnSignUp: false,
+        sendOnSignUp: config.requireEmailVerification,
         autoSignInAfterVerification: false,
         expiresIn: 3600,
       },
@@ -206,17 +207,6 @@ export class AuthFactory {
       },
 
       databaseHooks: {
-        user: {
-          create: {
-            before: (user) =>
-              Promise.resolve({
-                data: {
-                  ...user,
-                  emailVerified: true,
-                },
-              }),
-          },
-        },
         session: {
           create: {
             // Resolves the tenant once, at sign-in. Returning `false` aborts the session,

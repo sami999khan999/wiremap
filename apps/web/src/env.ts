@@ -275,6 +275,11 @@ export class Env {
     return Boolean(Env.parsed.GITHUB_CLIENT_ID && Env.parsed.GITHUB_CLIENT_SECRET);
   }
 
+  // The sign-up page's next screen: "check your inbox", or straight to sign-in.
+  public static get emailVerificationRequired(): boolean {
+    return Env.parsed.AUTH_REQUIRE_EMAIL_VERIFICATION;
+  }
+
   // Null switches `/api/internal/job` off: with no secret there is nobody it may trust.
   public static get internalJobSecret(): string | null {
     return Env.parsed.INTERNAL_JOB_SECRET ?? null;

@@ -21,6 +21,7 @@ const OWNER: SessionSnapshot = {
   isPlatformOrganization: false,
   googleEnabled: false,
   githubEnabled: false,
+  emailVerificationRequired: true,
   flags: [],
 };
 

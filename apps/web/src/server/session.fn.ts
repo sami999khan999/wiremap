@@ -13,6 +13,7 @@ const anonymous = (): SessionSnapshot => ({
   isPlatformOrganization: false,
   googleEnabled: Env.googleEnabled,
   githubEnabled: Env.githubEnabled,
+  emailVerificationRequired: Env.emailVerificationRequired,
   flags: [],
 });
 
@@ -73,6 +74,7 @@ export const fetchSession = createServerFn({ method: "GET" }).handler(
       isPlatformOrganization: activeOrganizationId === platformOrganizationId,
       googleEnabled: Env.googleEnabled,
       githubEnabled: Env.githubEnabled,
+      emailVerificationRequired: Env.emailVerificationRequired,
       // Filtered here, on the server: the browser is never sent a flag it could not use.
       flags: flags.filter((key) => FlagRegistry.instance.isClientGating(key)),
     };

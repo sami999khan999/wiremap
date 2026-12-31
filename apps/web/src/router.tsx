@@ -72,6 +72,7 @@ export function getRouter() {
       capabilities: session.dto,
       googleEnabled: session.googleEnabled,
       githubEnabled: session.githubEnabled,
+      emailVerificationRequired: session.emailVerificationRequired,
       appearanceSnapshot: appearance.current,
     },
     // After every matched loader has resolved, so the snapshot is the union of the shell

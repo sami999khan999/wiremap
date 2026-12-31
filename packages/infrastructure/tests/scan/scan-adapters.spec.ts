@@ -93,10 +93,10 @@ describe("StorageGraphArchive", () => {
     ).toMatchObject({ refused: expect.stringContaining("gzip") });
     expect(
       await new StorageGraphArchive(
-        storage(gzipSync(JSON.stringify({ ...minimal, version: 2 }))),
+        storage(gzipSync(JSON.stringify({ ...minimal, version: 3 }))),
       ).read("k"),
     ).toEqual({
-      refused: "This server reads graph version 1; the upload is version 2.",
+      refused: "This server reads graph versions 1 and 2; the upload is version 3.",
     });
   });
 
