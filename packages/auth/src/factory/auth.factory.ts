@@ -69,8 +69,7 @@ export class AuthFactory {
         resetPasswordTokenExpiresIn: 3600,
       },
 
-      // Paired with `requireEmailVerification`: with the flag on and no sender, a fresh
-      // clone can sign up and then never sign in. With it off nothing is sent, and the
+      // With the flag on, sign-in needs this mail. With it off nothing is sent, and the
       // address stays unverified, so no invitation or domain can be claimed with it.
       emailVerification: {
         sendVerificationEmail: async ({ user, url }) =>
