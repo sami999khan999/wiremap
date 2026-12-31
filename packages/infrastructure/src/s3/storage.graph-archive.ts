@@ -1,5 +1,6 @@
 import {
   type ArchiveRead,
+  GRAPH_VERSIONS,
   GraphArchive,
   GraphContract,
   gunzipSync,
@@ -76,10 +77,11 @@ export class StorageGraphArchive extends GraphArchive {
     const parsed = GraphContract.document.safeParse(value);
     if (!parsed.success) {
       const version = (value as { version?: unknown } | null)?.version;
-      const foreign = typeof version === "number" && version !== 1;
+      const foreign =
+        typeof version === "number" && !GRAPH_VERSIONS.some((known) => known === version);
       return {
         refused: foreign
-          ? `This server reads graph version 1; the upload is version ${version}.`
+          ? `This server reads graph versions ${GRAPH_VERSIONS.join(" and ")}; the upload is version ${version}.`
           : "The graph does not match the expected format.",
       };
     }
