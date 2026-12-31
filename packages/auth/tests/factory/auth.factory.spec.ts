@@ -201,6 +201,21 @@ describe("AuthFactory — credential endpoints", () => {
     expect(optionsFor().emailVerification?.sendOnSignUp).toBe(true);
   });
 
+  // The setting for an install with no mail: sign in at once, and wait for no message.
+  it("asks for no verification when the setting is off", () => {
+    const options = optionsFor({ ...BASE, requireEmailVerification: false });
+    expect(options.emailAndPassword?.requireEmailVerification).toBe(false);
+    expect(options.emailVerification?.sendOnSignUp).toBe(false);
+  });
+
+  // Invitations and claimed domains trust `emailVerified`. A hook that sets it at sign-up
+  // hands an invitation to whoever types the invited address first.
+  it.each([true, false])("never marks a new address verified by itself (setting: %s)", (on) => {
+    const options = optionsFor({ ...BASE, requireEmailVerification: on });
+    expect(options.emailAndPassword?.requireEmailVerification).toBe(on);
+    expect(options.databaseHooks).not.toHaveProperty("user");
+  });
+
   // The difference between changing a password and actually locking somebody out.
   it("revokes every session when a password is reset", () => {
     expect(optionsFor().emailAndPassword?.revokeSessionsOnPasswordReset).toBe(true);

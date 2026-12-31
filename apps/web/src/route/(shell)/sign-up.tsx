@@ -7,6 +7,8 @@ import {
   SocialSignIn,
   useMemo,
   useMessages,
+  useState,
+  VerifyEmailNotice,
 } from "~/import.js";
 import { AuthFrame } from "~/route/-auth-frame.js";
 
@@ -21,12 +23,21 @@ export const Route = createFileRoute("/(shell)/sign-up")({
 function SignUpPage() {
   const { t } = useMessages("auth");
   const navigate = useNavigate();
-  const { googleEnabled, githubEnabled } = Route.useRouteContext();
-  // Email verification notice commented out for immediate sign-in:
-  // const [registered, setRegistered] = useState<string | null>(null);
+  const { googleEnabled, githubEnabled, emailVerificationRequired } = Route.useRouteContext();
+  // The address the notice renders back exists only in the form it replaces, which is why
+  // the state lives here.
+  const [registered, setRegistered] = useState<string | null>(null);
 
   // Memoised: a bare `new` in the body builds a fresh client on every keystroke.
   const auth = useMemo(() => new AuthClient({ baseUrl: Endpoint.auth }), []);
+
+  if (registered) {
+    return (
+      <AuthFrame title={t("auth.signUp")}>
+        <VerifyEmailNotice auth={auth} email={registered} verifyCallbackUrl="/verify-email" />
+      </AuthFrame>
+    );
+  }
 
   return (
     <AuthFrame
@@ -44,7 +55,10 @@ function SignUpPage() {
       <SignUpForm
         auth={auth}
         verifyCallbackUrl="/verify-email"
-        onSuccess={() => void navigate({ to: "/sign-in" })}
+        onSuccess={(email) => {
+          if (emailVerificationRequired) setRegistered(email);
+          else void navigate({ to: "/sign-in" });
+        }}
       />
       <nav>
         <Link to="/sign-in">{t("auth.haveAccount")}</Link>

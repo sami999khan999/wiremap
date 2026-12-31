@@ -31,6 +31,7 @@ export interface RouterContext {
   // page decides before the first painted byte.
   readonly googleEnabled: boolean;
   readonly githubEnabled: boolean;
+  readonly emailVerificationRequired: boolean;
   // What `__root.tsx` writes onto <html>. A plain object, not the store: TanStack Router
   // dehydrates a `beforeLoad` return value and rejects anything carrying a method.
   readonly appearanceSnapshot: AppearanceSnapshot;
